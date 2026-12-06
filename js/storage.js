@@ -53,6 +53,10 @@ async function loadRooms() {
           if ((savedRoom.layoutGeometryVersion || 0) < geometryVersion) {
             delete room.layoutXIn;
             delete room.layoutYIn;
+            room.xIn = base.xIn;
+            room.yIn = base.yIn;
+            room.architecturalXin = base.architecturalXin;
+            room.architecturalYin = base.architecturalYin;
           }
           room.layoutGeometryVersion = geometryVersion;
           return room;
