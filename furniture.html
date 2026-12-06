@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Room-specific furniture planner">
+  <title>Furniture Planner | Home Planner</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/storage.js" defer></script>
+  <script src="js/rooms.js" defer></script>
+  <script src="js/furniture_editor.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">HOME <span>PLANNER</span></div>
+    <a href="index.html">← Back to home plan</a>
+  </header>
+  <main class="container furniture-page">
+    <section class="section-heading">
+      <div>
+        <span class="eyebrow">ROOM INTERIORS</span>
+        <h1>Furniture layout</h1>
+        <p>Place furniture inside the room's usable floor area. All measurements are in inches.</p>
+      </div>
+    </section>
+    <section class="furniture-room-bar">
+      <div><label for="furnitureRoomSelect">Selected room</label><select id="furnitureRoomSelect"></select></div>
+      <div id="furnitureRoomDimensions" class="muted-label"></div>
+    </section>
+    <div class="furniture-workspace">
+      <section class="furniture-plan-card">
+        <div class="furniture-plan-heading">
+          <div><h2 id="furnitureRoomTitle">Room plan</h2><p>Top view · North is at the top</p></div>
+          <span class="blueprint-tag">2D FURNITURE PLAN</span>
+        </div>
+        <div id="furnitureCanvas" class="furniture-canvas">Loading room…</div>
+        <p class="field-help">Drag a furniture item to reposition it. Select an item to edit its size, rotate or remove it.</p>
+        <p id="furnitureStatus" role="status" aria-live="polite"></p>
+      </section>
+      <aside class="furniture-tools">
+        <h2>Add furniture</h2>
+        <label for="furnitureType">Furniture item</label>
+        <select id="furnitureType"></select>
+        <div class="form-row">
+          <div><label for="furnitureLength">Length (in)</label><input id="furnitureLength" type="number" min="1" step="0.5"></div>
+          <div><label for="furnitureWidth">Width (in)</label><input id="furnitureWidth" type="number" min="1" step="0.5"></div>
+        </div>
+        <label for="furnitureHeight">Height (in, optional)</label>
+        <input id="furnitureHeight" type="number" min="0" step="0.5" placeholder="Optional">
+        <button id="addFurniture" class="button primary" type="button">Add to room</button>
+        <div class="furniture-selection">
+          <h3>Selected item</h3>
+          <p id="selectedFurnitureName" class="muted-label">No item selected</p>
+          <div class="form-row">
+            <div><label for="selectedLength">Length (in)</label><input id="selectedLength" type="number" min="1" step="0.5" disabled></div>
+            <div><label for="selectedWidth">Width (in)</label><input id="selectedWidth" type="number" min="1" step="0.5" disabled></div>
+          </div>
+          <label for="selectedHeight">Height (in)</label>
+          <input id="selectedHeight" type="number" min="0" step="0.5" disabled>
+          <div class="furniture-action-buttons">
+            <button id="updateFurniture" class="button secondary" type="button" disabled>Update size</button>
+            <button id="rotateFurniture" class="button secondary" type="button" disabled>Rotate 90°</button>
+            <button id="deleteFurniture" class="button danger" type="button" disabled>Delete item</button>
+          </div>
+        </div>
+        <div class="furniture-list-wrap">
+          <h3>Items in this room</h3>
+          <div id="furnitureList" class="furniture-list"><p class="muted-label">No furniture added yet.</p></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer>HOME PLANNER · Room-specific furniture layout</footer>
+</body>
+</html>
