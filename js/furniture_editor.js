@@ -102,7 +102,9 @@ document.addEventListener("DOMContentLoaded", async () => {
       .forEach(item => {
         const offset = Number(item.offsetIn), width = Number(item.widthIn);
         if (!Number.isFinite(offset) || !Number.isFinite(width) || width <= 0) return;
-        const depth = item.kind === 'door' ? ((item.swing || 'inward') === 'outward' ? 12 : Math.max(24,width)) : 12;
+        const depth = item.kind === 'door'
+          ? ((item.swing || 'inward') === 'outward' ? 12 : Math.max(24,width))
+          : (Number.isFinite(Number(item.clearanceIn)) ? Math.max(0,Number(item.clearanceIn)) : 12);
         let zone;
         if (item.wall === 'south') zone = {x:offset,y:0,width,depth};
         else if (item.wall === 'north') zone = {x:offset,y:roomDepth-depth,width,depth};
