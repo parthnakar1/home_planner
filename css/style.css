@@ -570,3 +570,19 @@ footer {
   .furniture-plan-heading { align-items:flex-start; flex-direction:column; }
   .furniture-svg { min-height:300px; }
 }
+
+/* Furniture silhouettes in the overall home blueprint */
+.plan-furniture rect {
+  fill: #d6e2d1;
+  stroke: #607a63;
+  stroke-width: 1;
+}
+.plan-furniture line {
+  stroke: #718a73;
+  stroke-width: 1;
+}
+.plan-furniture .plan-furniture-detail {
+  fill: none;
+  stroke: #718a73;
+  stroke-width: .8;
+}
