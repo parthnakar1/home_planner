@@ -449,3 +449,17 @@ footer {
 .coordinate-fields legend { padding: 0 5px; font-size: 13px; font-weight: 700; }
 .coordinate-fields .form-row { margin-top: 8px; }
 .coordinate-fields .field-help { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+
+
+/* Per-room wall segment editor */
+.room-wall-fields { margin: 16px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.room-wall-fields legend { padding: 0 5px; font-size: 13px; font-weight: 700; }
+.room-wall-fields .field-help { margin: 4px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+.wall-edit-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wall-edit-card { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 7px; }
+.wall-edit-card strong, .wall-edit-card small { display: block; }
+.wall-edit-card strong { font-size: 13px; }
+.wall-edit-card small { margin-top: 3px; color: var(--muted); font-size: 10px; }
+.wall-edit-card label { margin: 9px 0 4px; font-size: 11px; }
+.wall-edit-card input { padding: 8px; font-size: 13px; }
+@media(max-width: 420px) { .wall-edit-grid { grid-template-columns: 1fr; } }
