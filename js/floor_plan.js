@@ -33,7 +33,7 @@ window.FloorPlan = {
       const room = rooms.find(r => r.id === slot.id);
       if (!room) return "";
       const x = ox + slot.xIn * s;
-      const y = oy + slot.yIn * s;
+      const y = oy + (maxY - slot.yIn - slot.depthIn) * s;
       const w = slot.widthIn * s;
       const h = slot.depthIn * s;
       const selected = this.selectedId === room.id;
@@ -51,9 +51,9 @@ window.FloorPlan = {
     }).join("");
     const wallShapes = wallSegments.map(wall => {
       const x1 = ox + wall.start.xIn * s;
-      const y1 = oy + (wall.coordinateSystem === "layout" ? wall.start.yIn : maxY - wall.start.yIn) * s;
+      const y1 = oy + (maxY - wall.start.yIn) * s;
       const x2 = ox + wall.end.xIn * s;
-      const y2 = oy + (wall.coordinateSystem === "layout" ? wall.end.yIn : maxY - wall.end.yIn) * s;
+      const y2 = oy + (maxY - wall.end.yIn) * s;
 
       return `
       <line
@@ -168,7 +168,7 @@ window.FloorPlan = {
 
           if (slot && room) {
             slot.xIn = completedDrag.roomX + completedDrag.deltaX / s;
-            slot.yIn = completedDrag.roomY + completedDrag.deltaY / s;
+            slot.yIn = completedDrag.roomY - completedDrag.deltaY / s;
             room.layoutXIn = slot.xIn;
             room.layoutYIn = slot.yIn;
             RoomManager.persist();
