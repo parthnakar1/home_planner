@@ -250,36 +250,4 @@ window.HomeGeometry = {
     return segments;
   },
 
-  getLowerWashroomPassageSections(adjacencies) {
-    const boundary = adjacencies.find(a =>
-      (a.roomA === 3 && a.roomB === 4) || (a.roomA === 4 && a.roomB === 3)
-    );
-    if (!boundary || boundary.orientation !== "vertical") return null;
-    const edgeStart = boundary.startIn;
-    const edgeEnd = boundary.endIn;
-    const edgeLength = edgeEnd - edgeStart;
-    const cornerGap = { min: 1, max: 2 };
-    const doorWidth = 24;
-    if (edgeLength < cornerGap.max + doorWidth) return null;
-    return {
-      roomA: 3, roomB: 4, orientation: "vertical", edge: "west",
-      direction: "south-to-north",
-      coordinateIn: boundary.coordinateIn,
-      sections: [
-        { type: "clearance", startIn: edgeStart,
-          endInRange: { min: edgeStart + cornerGap.min, max: edgeStart + cornerGap.max },
-          lengthInRange: cornerGap },
-        { type: "door-opening",
-          startInRange: { min: edgeStart + cornerGap.min, max: edgeStart + cornerGap.max },
-          endInRange: { min: edgeStart + cornerGap.min + doorWidth, max: edgeStart + cornerGap.max + doorWidth },
-          lengthIn: doorWidth, doorId: "lower-washroom-door",
-          swing: "east-inward", hinge: "right" },
-        { type: "wall",
-          startInRange: { min: edgeStart + cornerGap.min + doorWidth, max: edgeStart + cornerGap.max + doorWidth },
-          endIn: edgeEnd,
-          lengthInRange: { min: edgeLength - cornerGap.max - doorWidth, max: edgeLength - cornerGap.min - doorWidth },
-          thicknessIn: 4.5 }
-      ]
-    };
-  }
 };
