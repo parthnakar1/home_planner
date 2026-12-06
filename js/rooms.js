@@ -8,7 +8,7 @@ window.RoomManager = {
 
     // Accept formats such as 13'3", 13 ft 3 in, or 13'.
     const feetMatch = text.match(
-      /^(\\d+(?:\\.\\d+)?)\\s*(?:'|ft|feet)\\s*(?:(\\d+(?:\\.\\d+)?)\\s*(?:"|in|inch|inches)?)?$/i
+      /^(\d+(?:\\.\d+)?)\\s*(?:'|ft|feet)\\s*(?:(\d+(?:\\.\d+)?)\\s*(?:"|in|inch|inches)?)?$/i
     );
 
     if (feetMatch) {
@@ -19,7 +19,7 @@ window.RoomManager = {
 
     // A plain number is treated as inches.
     const inchesMatch = text.match(
-      /^(\\d+(?:\\.\\d+)?)\\s*(?:"|in|inch|inches)?$/i
+      /^(\d+(?:\\.\d+)?)\\s*(?:"|in|inch|inches)?$/i
     );
 
     if (inchesMatch) {
