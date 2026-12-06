@@ -405,3 +405,40 @@ footer {
 .plan-room:active { cursor: grabbing; }
 .plan-room:focus rect { stroke: #b05c35; stroke-width: 4; }
 .plan-room.selected rect { stroke: #426c4b; }
+
+
+/* Editable default wall thicknesses */
+.wall-settings {
+  margin-top: 14px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.2fr);
+  gap: 20px;
+  align-items: start;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.wall-settings h3 { margin: 0 0 6px; color: var(--dark); }
+.wall-settings p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+.wall-settings-form {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 10px 12px;
+  align-items: center;
+}
+.wall-settings-form label { font-size: 13px; font-weight: 600; }
+.wall-settings-form label span { color: var(--muted); font-weight: 400; }
+.wall-settings-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #dce1d9;
+  border-radius: 7px;
+  font: inherit;
+}
+.wall-settings-form button { grid-column: 1 / -1; justify-self: start; }
+.wall-settings-form #wallSettingsStatus { grid-column: 1 / -1; min-height: 1em; }
+@media(max-width: 650px) {
+  .wall-settings { grid-template-columns: 1fr; }
+}
