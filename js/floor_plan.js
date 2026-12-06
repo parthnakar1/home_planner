@@ -248,6 +248,7 @@ window.FloorPlan = {
       });
     });
     this.renderDetails();
+    if (window.Home3D) Home3D.render();
   },
 
   select(id) {
