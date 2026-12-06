@@ -1,0 +1,70 @@
+
+{
+  "name": "My Home",
+  "version": 1,
+  "orientation": {
+    "north": "top",
+    "east": "right",
+    "south": "bottom",
+    "west": "left"
+  },
+  "measurementUnit": "feet-inches",
+  "dimensionType": "internal-usable-space",
+  "wallThickness": null,
+  "rooms": [
+    {
+      "id": 1,
+      "name": "Bedroom",
+      "type": "Bedroom",
+      "length": "13'3",
+      "width": "9'6",
+      "height": "",
+      "notes": "East-facing window. Door towards passage."
+    },
+    {
+      "id": 2,
+      "name": "Upper Washroom",
+      "type": "Washroom",
+      "length": "7'7",
+      "width": "3'11",
+      "height": "",
+      "notes": "Above bedroom in supplied drawing."
+    },
+    {
+      "id": 3,
+      "name": "Lower Washroom",
+      "type": "Washroom",
+      "length": "6'9",
+      "width": "3'11",
+      "height": "",
+      "notes": "Adjacent to passage."
+    },
+    {
+      "id": 4,
+      "name": "Passage",
+      "type": "Passage",
+      "length": "2'11",
+      "width": "4'11",
+      "height": "",
+      "notes": "Circulation space."
+    },
+    {
+      "id": 5,
+      "name": "Kitchen",
+      "type": "Kitchen",
+      "length": "13'3",
+      "width": "7'11",
+      "height": "",
+      "notes": "East-facing window."
+    },
+    {
+      "id": 6,
+      "name": "Living Room",
+      "type": "Living Room",
+      "length": "13'3",
+      "width": "11'4",
+      "height": "",
+      "notes": "East-facing window. Main entrance at bottom-left."
+    }
+  ]
+}
