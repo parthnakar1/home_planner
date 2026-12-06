@@ -225,12 +225,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       item.swing = document.getElementById("openingSwing").value || undefined;
       item.hinge = document.getElementById("openingHinge").value || undefined;
     } else {
-      item.sillHeightIn = openingSill.value === "" ? undefined : Number(openingSill.value);
+      item.sillHeightIn = openingSill.value === "" ? 0 : Number(openingSill.value);
       item.type = openingWindowType.value.trim() || undefined;
-      if (item.sillHeightIn !== undefined &&
-          (!Number.isFinite(item.sillHeightIn) || item.sillHeightIn < 0 ||
-           item.sillHeightIn + heightIn > (Number.parseFloat(room.height) || 120))) {
-        openingStatus.textContent = "The sill and window height must fit within the room height.";
+      const roomHeightIn = RoomManager.parseDimensionInches(room.height) ?? 120;
+      if (!Number.isFinite(item.sillHeightIn) || item.sillHeightIn < 0 ||
+          item.sillHeightIn + heightIn > roomHeightIn + 0.001) {
+        openingStatus.textContent = "Sill height plus window height cannot exceed the room's ceiling height (" +
+          roomHeightIn + " in).";
         return;
       }
     }
