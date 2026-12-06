@@ -252,9 +252,9 @@ document.addEventListener("DOMContentLoaded", async () => {
   function cameraForRoom() {
     const saved = interiorViews[String(room.id)];
     if (saved && Number.isFinite(Number(saved.xIn)) && Number.isFinite(Number(saved.yIn))) {
-      return { xIn:Number(saved.xIn), yIn:Number(saved.yIn), direction:saved.direction || "north", eyeHeightIn:Number(saved.eyeHeightIn) || 60 };
+      return { xIn:Number(saved.xIn), yIn:Number(saved.yIn), direction:saved.direction || "north", eyeHeightIn:Number(saved.eyeHeightIn) || 60, fovDeg:Number(saved.fovDeg) || 110 };
     }
-    return { xIn:roomWidth/2, yIn:Math.min(24,roomDepth/3), direction:"north", eyeHeightIn:60 };
+    return { xIn:roomWidth/2, yIn:Math.min(24,roomDepth/3), direction:"north", eyeHeightIn:60, fovDeg:110 };
   }
   function saveCamera() {
     if (!room || !camera) return;
@@ -268,6 +268,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!camera) return;
     $("interiorDirection").value = camera.direction;
     $("interiorEyeHeight").value = camera.eyeHeightIn;
+    $("interiorFov").value = camera.fovDeg;
+    $("interiorFovValue").textContent = camera.fovDeg + "°";
     $("interiorCameraPosition").textContent = "Camera position: " + camera.xIn.toFixed(1) + "″ east, " + camera.yIn.toFixed(1) + "″ north from room's southwest corner";
   }
   function drawInteriorView() {
@@ -293,7 +295,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const farDepth=farCorners.map(([x,y])=>(x-camera.xIn)*forward.x+(y-camera.yIn)*forward.y).filter(v=>v>1);
     const maxDepth=Math.max(1,...farDepth);
     const nearDepth=Math.min(8,maxDepth*.12);
-    const focal=560;
+    const fov=Math.max(80,Math.min(130,Number(camera.fovDeg)||110))*Math.PI/180;
+    const focal=(W/2)/Math.tan(fov/2);
     const project=(x,y,z)=>{
       const dx=x-camera.xIn,dy=y-camera.yIn;
       const depth=dx*forward.x+dy*forward.y;
@@ -409,6 +412,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     camera.eyeHeightIn=value; saveCamera(); drawInteriorView();
+  });
+  $("interiorFov").addEventListener("input", () => {
+    if (!camera) return;
+    camera.fovDeg=Number($("interiorFov").value);
+    $("interiorFovValue").textContent=camera.fovDeg+"°";
+    saveCamera(); drawInteriorView();
   });
   canvas.addEventListener("click", event => {
     if (event.target.closest(".furniture-item")) return;
