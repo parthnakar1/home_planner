@@ -90,6 +90,37 @@
 </section>
 
 
+
+<section class="opening-manager" aria-labelledby="openingManagerTitle">
+  <div><h3 id="openingManagerTitle">Doors and windows</h3>
+    <p>No doors or windows are placed automatically. Add each opening by choosing its room, wall and measured position. Position is measured from the start of the selected wall: west-to-east on north/south walls, south-to-north on east/west walls.</p></div>
+  <form id="openingForm" class="opening-form">
+    <div class="form-row">
+      <div><label for="openingKind">Opening type</label><select id="openingKind" required><option value="">Choose type</option><option value="door">Door</option><option value="window">Window</option></select></div>
+      <div><label for="openingRoom">Room</label><select id="openingRoom" required><option value="">Choose room</option></select></div>
+    </div>
+    <div class="form-row">
+      <div><label for="openingWall">Wall</label><select id="openingWall" required><option value="">Choose wall</option><option value="north">North</option><option value="south">South</option><option value="east">East</option><option value="west">West</option></select></div>
+      <div><label for="openingOffset">Position from wall start (in)</label><input id="openingOffset" type="number" min="0" step="0.1" required placeholder="Enter position"></div>
+    </div>
+    <div class="form-row">
+      <div><label for="openingWidth">Width (in)</label><input id="openingWidth" type="number" min="1" step="0.1" required placeholder="Enter width"></div>
+      <div><label for="openingHeight">Height (in)</label><input id="openingHeight" type="number" min="1" step="0.1" required placeholder="Enter height"></div>
+    </div>
+    <div class="form-row" id="windowOptions" hidden>
+      <div><label for="openingSill">Sill height (in)</label><input id="openingSill" type="number" min="0" step="0.1" placeholder="Enter sill height"></div>
+      <div><label for="openingWindowType">Window style</label><input id="openingWindowType" placeholder="e.g. Sliding, casement"></div>
+    </div>
+    <div class="form-row" id="doorOptions" hidden>
+      <div><label for="openingSwing">Door swing</label><select id="openingSwing"><option value="">Not specified</option><option value="inward">Inward</option><option value="outward">Outward</option></select></div>
+      <div><label for="openingHinge">Hinge side</label><select id="openingHinge"><option value="">Not specified</option><option value="left">Left</option><option value="right">Right</option></select></div>
+    </div>
+    <div class="modal-actions"><button type="button" class="button secondary" id="cancelOpeningEdit" hidden>Cancel edit</button><button type="submit" class="button primary" id="saveOpeningBtn">Add opening</button></div>
+    <p id="openingStatus" role="status" aria-live="polite"></p>
+  </form>
+  <div id="openingList" class="opening-list"></div>
+</section>
+
     <section class="home-section">
       <div class="section-heading">
         <div>
