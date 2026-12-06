@@ -74,6 +74,20 @@
         </div>
       </aside>
     </div>
+    <section class="interior-view-card">
+      <div class="interior-view-heading">
+        <div><span class="eyebrow">STATIONARY CAMERA</span><h2>Interior perspective</h2><p>Click a position inside the 2D plan to place the camera. Choose the direction it faces.</p></div>
+        <span class="blueprint-tag">ROOM VIEW</span>
+      </div>
+      <div class="interior-view-controls">
+        <div><label for="interiorDirection">Look towards</label><select id="interiorDirection"><option value="north">North</option><option value="east">East</option><option value="south">South</option><option value="west">West</option></select></div>
+        <div><label for="interiorEyeHeight">Camera height above floor (in)</label><input id="interiorEyeHeight" type="number" min="24" max="96" step="1" value="60"></div>
+        <div class="interior-camera-position" id="interiorCameraPosition">Camera position: not set</div>
+      </div>
+      <div class="interior-view-canvas-wrap"><canvas id="interiorPerspectiveCanvas" width="960" height="540" aria-label="Stationary perspective view from inside the selected room"></canvas></div>
+      <p class="field-help">This is a fixed viewpoint, not a walkthrough. Furniture is shown using its floor position, dimensions and bottom elevation.</p>
+      <p id="interiorViewStatus" class="muted-label" role="status" aria-live="polite"></p>
+    </section>
   </main>
   <footer>HOME PLANNER · Room-specific furniture layout</footer>
 </body>
