@@ -175,8 +175,8 @@ window.HomeGeometry = {
           const cornerGap = door.cornerGapIn
             ? (Number(door.cornerGapIn.min) + Number(door.cornerGapIn.max)) / 2
             : 1.5;
-          cuts.push([Math.max(activeStart, activeEnd - cornerGap - door.widthIn),
-            Math.min(activeEnd, activeEnd - cornerGap)]);
+          cuts.push([Math.min(activeEnd, activeStart + cornerGap),
+            Math.min(activeEnd, activeStart + cornerGap + door.widthIn)]);
         }
 
         const points = [...new Set([activeStart, activeEnd,
