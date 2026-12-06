@@ -1,5 +1,5 @@
 
-const RoomManager = {
+window.RoomManager = {
   rooms: [],
   editingId: null,
 
