@@ -26,10 +26,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     return new THREE.MeshStandardMaterial({color,roughness,metalness});
   }
   const materials = {
-    wall:mat("#e7e4dc"), exterior:mat("#d5d8d1"), floor:mat("#b9a98e"),
+    wall:new THREE.MeshStandardMaterial({color:"#e7e4dc",roughness:.82,side:THREE.DoubleSide}), exterior:new THREE.MeshStandardMaterial({color:"#d5d8d1",roughness:.82,side:THREE.DoubleSide}), floor:mat("#b9a98e"),
     wood:mat("#8c6245"), woodLight:mat("#b98d67"), fabric:mat("#aeb9ae"),
     fabricLight:mat("#d0d6cc"), dark:mat("#454b4a"), metal:mat("#747d7b",.35,.65),
-    glass:new THREE.MeshPhysicalMaterial({color:"#8fc9dd",roughness:.18,metalness:.05,transparent:true,opacity:.48}),
+    glass:new THREE.MeshPhysicalMaterial({color:"#8fc9dd",roughness:.18,metalness:.05,transparent:true,opacity:.48,side:THREE.DoubleSide}),
     trim:mat("#f5f2e9")
   };
 
