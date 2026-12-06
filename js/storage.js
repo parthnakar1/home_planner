@@ -10,8 +10,17 @@ async function loadHomeModel() {
     const maxArchitecturalY = Math.max(
     ...rooms.map(room => room.architecturalYin + room.depthIn)
     );
+    let savedWallDefaults = null;
+    try {
+      const saved = localStorage.getItem("homePlannerWallDefaultsV1");
+      if (saved) savedWallDefaults = JSON.parse(saved);
+    } catch (error) {
+      console.warn("Unable to read saved wall settings:", error);
+    }
+
     window.HomeModel = {
       ...model,
+      wallDefaults: { ...(model.wallDefaults || {}), ...(savedWallDefaults || {}) },
       layout: rooms.map(room => ({
       id: room.id,
       xIn: room.architecturalXin,
