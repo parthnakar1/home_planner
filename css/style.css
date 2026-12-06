@@ -590,3 +590,20 @@ footer {
   stroke: #718a73;
   stroke-width: .8;
 }
+
+
+/* Stationary interior perspective */
+.interior-view-card { margin-top:22px; padding:18px; background:#fff; border:1px solid var(--line); border-radius:12px; }
+.interior-view-heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.interior-view-heading h2 { margin:5px 0; font-size:20px; }
+.interior-view-heading p { margin:0; color:var(--muted); font-size:12px; }
+.interior-view-controls { display:flex; flex-wrap:wrap; align-items:end; gap:14px; margin:16px 0 12px; }
+.interior-view-controls > div { min-width:170px; }
+.interior-view-controls label { display:block; margin-bottom:6px; font-size:12px; font-weight:600; }
+.interior-view-controls select,.interior-view-controls input { width:100%; padding:9px 10px; border:1px solid #dce1d9; border-radius:7px; background:#fff; font:inherit; }
+.interior-camera-position { color:var(--muted); font-size:11px; padding:10px 0; }
+.interior-view-canvas-wrap { overflow:hidden; border:1px solid var(--line); border-radius:9px; background:#e8eef0; }
+#interiorPerspectiveCanvas { display:block; width:100%; height:auto; aspect-ratio:16 / 9; }
+.interior-view-status { min-height:16px; }
+.furniture-camera-marker circle { fill:#315f9b; stroke:#fff; stroke-width:1.5; }
+.furniture-camera-marker line { stroke:#315f9b; stroke-width:2.5; stroke-linecap:round; }
