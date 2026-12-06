@@ -394,3 +394,13 @@ footer {
     font-size: 11px;
   }
 }
+
+/* Dimension-driven working plan */
+.blueprint-canvas { overflow: auto; padding: 14px; }
+.blueprint-canvas svg { display: block; width: min(100%, 680px); height: auto; margin: 0 auto; }
+.plan-label { font-size: 12px; font-weight: 700; fill: #26372c; pointer-events: none; }
+.plan-dimension { font-size: 10px; fill: #667268; pointer-events: none; }
+.plan-direction { font-size: 10px; fill: #778078; }
+.plan-room { cursor: pointer; outline: none; }
+.plan-room:focus rect { stroke: #b05c35; stroke-width: 4; }
+.plan-room.selected rect { stroke: #426c4b; }
