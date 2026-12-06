@@ -100,6 +100,7 @@ window.FloorPlan = {
         </defs>
         <text x="${width/2}" y="16" text-anchor="middle" class="plan-direction">NORTH ↑</text>
         ${shapes}
+        ${wallShapes}
         <line x1="${lineX}" y1="${lineTop}" x2="${lineX}" y2="${lineBottom}" stroke="#b05c35" stroke-width="2" stroke-dasharray="6 4" pointer-events="none" />
         <text x="${lineX + 7}" y="${lineBottom + 13}" class="plan-direction">Continuous west alignment</text>
         ${originMarker}
