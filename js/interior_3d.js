@@ -175,9 +175,21 @@ let THREE;
     const signature=JSON.stringify({id:room.id,slot,items,openings,view,wallDefaults:model.wallDefaults,wallEdits:window.RoomManager.rooms.map(r=>r.wallEdits)});
     if(signature===lastSignature)return;
     lastSignature=signature;
-    const dims=makeScene(model,room,slot,items,openings,view);
-    cameraFromView(room,slot,view,dims);
-    renderer.render(scene,camera3d);
+    try {
+      const dims=makeScene(model,room,slot,items,openings,view);
+      cameraFromView(room,slot,view,dims);
+      if (!renderer.getSize(new THREE.Vector2()).x || !renderer.getSize(new THREE.Vector2()).y) {
+        renderer.setSize(Math.max(1,host.clientWidth||1200),Math.max(1,host.clientHeight||520),false);
+        camera3d.aspect=Math.max(1,host.clientWidth||1200)/Math.max(1,host.clientHeight||520);
+        camera3d.updateProjectionMatrix();
+      }
+      renderer.render(scene,camera3d);
+      host.dataset.renderStatus = "rendered";
+    } catch (error) {
+      console.error("3D interior render failed:",error);
+      host.dataset.renderStatus = "error";
+      host.innerHTML='<div class="interior-3d-error">The 3D engine loaded, but this room could not be drawn. Check the browser console for the rendering error.</div>';
+    }
   }
 
   async function init() {
@@ -199,6 +211,11 @@ let THREE;
       renderer.toneMappingExposure=1.05;
       host.innerHTML="";
       host.appendChild(renderer.domElement);
+      // Set a non-zero drawing buffer immediately; ResizeObserver may fire
+      // before room data is ready, so the first render must not depend on it.
+      const initialWidth=Math.max(1,host.clientWidth||1200);
+      const initialHeight=Math.max(1,host.clientHeight||520);
+      renderer.setSize(initialWidth,initialHeight,false);
       scene=new THREE.Scene();
       scene.background=new THREE.Color("#e5edf0");
       scene.fog=new THREE.Fog("#e5edf0",18,42);
@@ -219,8 +236,13 @@ let THREE;
       window.addEventListener("homePlannerInteriorUpdate",renderInterior);
       window.addEventListener("homePlannerRoomLoaded",event=>{activeRoomId=event.detail.roomId;lastSignature="";renderInterior();});
       window.addEventListener("resize",()=>{if(activeRoomId!==null)renderInterior();});
-      if(window.RoomManager?.rooms?.length){activeRoomId=Number(new URLSearchParams(location.search).get("roomId"))||window.RoomManager.rooms[0].id;renderInterior();}
-      else host.innerHTML='<div class="interior-3d-loading">Waiting for room data…</div>';
+      if(window.RoomManager?.rooms?.length){
+        activeRoomId=Number(new URLSearchParams(location.search).get("roomId"))||window.RoomManager.rooms[0].id;
+        lastSignature="";
+        renderInterior();
+      } else {
+        host.innerHTML='<div class="interior-3d-loading">Waiting for room data…</div>';
+      }
     } catch(error) {
       console.error("3D interior initialisation failed:",error);
       host.innerHTML='<div class="interior-3d-error">The 3D view could not load. Check your internet connection or whether this browser allows WebGL, then refresh. Details are available in the browser console.</div>';
