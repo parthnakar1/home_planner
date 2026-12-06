@@ -53,6 +53,45 @@ window.FloorPlan = {
           <title>${label} — ${dimensions} — ${status}</title>
         </g>`;
     }).join("");
+    // Miniature room-specific furniture, loaded from the same local storage
+    // used by the dedicated room editor.
+    let furnitureByRoom = {};
+    try {
+      const savedFurniture = localStorage.getItem("homePlannerFurnitureV1");
+      if (savedFurniture) furnitureByRoom = JSON.parse(savedFurniture) || {};
+    } catch (error) {
+      console.warn("Unable to read saved furniture for the home plan:", error);
+    }
+    const furnitureShapes = layout.map(slot => {
+      const items = Array.isArray(furnitureByRoom[String(slot.id)])
+        ? furnitureByRoom[String(slot.id)] : [];
+      return items.map(item => {
+        const rotated = (Number(item.rotation) || 0) % 180 !== 0;
+        const itemWidth = (rotated ? Number(item.depthIn) : Number(item.lengthIn)) || 0;
+        const itemDepth = (rotated ? Number(item.lengthIn) : Number(item.depthIn)) || 0;
+        if (itemWidth <= 0 || itemDepth <= 0) return "";
+        const x = ox + (slot.xIn + Number(item.xIn || 0)) * s;
+        const y = oy + (maxY - slot.yIn - Number(item.yIn || 0) - itemDepth) * s;
+        const w = itemWidth * s;
+        const h = itemDepth * s;
+        const name = this.escape(item.name || "Furniture");
+        const centerX = x + w / 2, centerY = y + h / 2;
+        // A small inset detail makes common furniture silhouettes easier to distinguish.
+        const detail = /sofa|loveseat|armchair|chair/i.test(item.name || "")
+          ? `<line x1="${x + w * .18}" y1="${centerY}" x2="${x + w * .82}" y2="${centerY}" />`
+          : /bed/i.test(item.name || "")
+            ? `<line x1="${x + w * .12}" y1="${y + h * .24}" x2="${x + w * .88}" y2="${y + h * .24}" />`
+            : /table/i.test(item.name || "")
+              ? `<rect class="plan-furniture-detail" x="${x + w * .18}" y="${y + h * .18}" width="${w * .64}" height="${h * .64}" rx="1" />`
+              : "";
+        return `<g class="plan-furniture" pointer-events="none">
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" />
+          ${detail}
+          <title>${name} — ${itemWidth} × ${itemDepth} in</title>
+        </g>`;
+      }).join("");
+    }).join("");
+
     const wallShapes = wallSegments.map(wall => {
       const x1 = ox + wall.start.xIn * s;
       const y1 = oy + (maxY - wall.start.yIn) * s;
@@ -143,6 +182,7 @@ window.FloorPlan = {
       <svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Dimensioned working floor plan">
 
         ${shapes}
+        ${furnitureShapes}
         ${wallShapes}
         ${openingShapes}
         ${compass}
