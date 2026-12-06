@@ -73,6 +73,63 @@ window.FloorPlan = {
   `  ;
     }).join("");
     
+    const openings = model.openings || {};
+    const openingShapes = [
+      ...(openings.doors || []).map(item => ({ ...item, kind: "door" })),
+      ...(openings.windows || []).map(item => ({ ...item, kind: "window" }))
+    ].map(item => {
+      const slot = layout.find(room => room.id === item.roomId);
+      if (!slot) return "";
+      const offset = Number(item.offsetIn) || 0;
+      const openingWidth = Number(item.widthIn) || 0;
+      if (openingWidth <= 0) return "";
+      let start, end, inward;
+      if (item.wall === "north") {
+        const yy = oy + (maxY - slot.yIn - slot.depthIn) * s;
+        start = { x: ox + (slot.xIn + offset) * s, y: yy };
+        end = { x: start.x + openingWidth * s, y: yy };
+        inward = { x: 0, y: 1 };
+      } else if (item.wall === "south") {
+        const yy = oy + (maxY - slot.yIn) * s;
+        start = { x: ox + (slot.xIn + offset) * s, y: yy };
+        end = { x: start.x + openingWidth * s, y: yy };
+        inward = { x: 0, y: -1 };
+      } else if (item.wall === "east") {
+        const xx = ox + (slot.xIn + slot.widthIn) * s;
+        start = { x: xx, y: oy + (maxY - slot.yIn - offset) * s };
+        end = { x: xx, y: start.y - openingWidth * s };
+        inward = { x: -1, y: 0 };
+      } else if (item.wall === "west") {
+        const xx = ox + slot.xIn * s;
+        start = { x: xx, y: oy + (maxY - slot.yIn - offset) * s };
+        end = { x: xx, y: start.y - openingWidth * s };
+        inward = { x: 1, y: 0 };
+      } else return "";
+      if (item.kind === "window") {
+        const mid = { x: (start.x + end.x) / 2, y: (start.y + end.y) / 2 };
+        const half = { x: inward.x * 3, y: inward.y * 3 };
+        return `<g class="plan-window" aria-label="Window">
+          <line x1="${start.x}" y1="${start.y}" x2="${end.x}" y2="${end.y}" />
+          <line x1="${start.x + half.x}" y1="${start.y + half.y}" x2="${end.x + half.x}" y2="${end.y + half.y}" />
+          <line x1="${mid.x - inward.y * 4}" y1="${mid.y + inward.x * 4}" x2="${mid.x + inward.y * 4}" y2="${mid.y - inward.x * 4}" />
+          <title>Window — ${openingWidth}" wide</title></g>`;
+      }
+      const hingeAtStart = item.hinge !== "right";
+      const hinge = hingeAtStart ? start : end;
+      const closedVector = hingeAtStart
+        ? { x: end.x - start.x, y: end.y - start.y }
+        : { x: start.x - end.x, y: start.y - end.y };
+      const swingDirection = item.swing === "outward" ? -1 : 1;
+      const openVector = { x: inward.x * openingWidth * s * swingDirection, y: inward.y * openingWidth * s * swingDirection };
+      const freeClosed = { x: hinge.x + closedVector.x, y: hinge.y + closedVector.y };
+      const freeOpen = { x: hinge.x + openVector.x, y: hinge.y + openVector.y };
+      const sweep = (closedVector.x * openVector.y - closedVector.y * openVector.x) > 0 ? 1 : 0;
+      return `<g class="plan-door" aria-label="Door">
+        <line x1="${hinge.x}" y1="${hinge.y}" x2="${freeOpen.x}" y2="${freeOpen.y}" />
+        <path d="M ${freeClosed.x} ${freeClosed.y} A ${openingWidth * s} ${openingWidth * s} 0 0 ${sweep} ${freeOpen.x} ${freeOpen.y}" />
+        <title>Door — ${openingWidth}" wide, ${item.swing || "inward"} swing</title></g>`;
+    }).join("");
+
     // Cardinal directions only, grouped in the upper-right corner.
     const compass = `
       <g class="plan-compass" aria-label="Cardinal directions">
