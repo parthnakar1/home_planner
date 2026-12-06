@@ -72,11 +72,46 @@ window.FloorPlan = {
 
     host.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Dimensioned working floor plan">
+        <defs>
+          <marker id="axisArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
+          <path d="M0,0 L6,3 L0,6 Z" fill="#2878b5" />
+          </marker>
+        </defs>
         <text x="${width/2}" y="16" text-anchor="middle" class="plan-direction">NORTH ↑</text>
         ${shapes}
         <line x1="${lineX}" y1="${lineTop}" x2="${lineX}" y2="${lineBottom}" stroke="#b05c35" stroke-width="2" stroke-dasharray="6 4" pointer-events="none" />
         <text x="${lineX + 7}" y="${lineBottom + 13}" class="plan-direction">Continuous west alignment</text>
         ${originMarker}
+        <line
+          x1="${ox + livingRoom.xIn * s}"
+          y1="${oy + (livingRoom.yIn + livingRoom.depthIn) * s}"
+          x2="${ox + livingRoom.xIn * s + 60}"
+          y2="${oy + (livingRoom.yIn + livingRoom.depthIn) * s}"
+          stroke="#2878b5"
+          stroke-width="2"
+          marker-end="url(#axisArrow)"
+          pointer-events="none"
+        />
+        <line
+          x1="${ox + livingRoom.xIn * s}"
+          y1="${oy + (livingRoom.yIn + livingRoom.depthIn) * s}"
+          x2="${ox + livingRoom.xIn * s}"
+          y2="${oy + (livingRoom.yIn + livingRoom.depthIn) * s - 60}"
+          stroke="#2878b5"
+          stroke-width="2"
+          marker-end="url(#axisArrow)"
+          pointer-events="none"
+        />
+        <text
+          x="${ox + livingRoom.xIn * s + 66}"
+          y="${oy + (livingRoom.yIn + livingRoom.depthIn) * s + 4}"
+          class="plan-direction"
+        >X (EAST)</text>
+        <text
+          x="${ox + livingRoom.xIn * s - 5}"
+          y="${oy + (livingRoom.yIn + livingRoom.depthIn) * s - 67}"
+          class="plan-direction"
+        >Y (NORTH)</text>
         <text x="${width - 12}" y="${height - 8}" text-anchor="end" class="plan-direction">EAST →</text>
       </svg>
     `;
