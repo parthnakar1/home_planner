@@ -47,6 +47,26 @@ window.FloorPlan = {
           <title>${label} — ${dimensions} — ${status}</title>
         </g>`;
     }).join("");
+    const wallShapes = wallSegments.map(wall => {
+      const x1 = ox + wall.start.xIn * s;
+      const y1 = oy + wall.start.yIn * s;
+      const x2 = ox + wall.end.xIn * s;
+      const y2 = oy + wall.end.yIn * s;
+
+      return `
+      <line
+      x1="${x1}"
+      y1="${y1}"
+      x2="${x2}"
+      y2="${y2}"
+      stroke="#35463a"
+      stroke-width="${wall.thicknessIn * s}"
+      stroke-linecap="butt"
+      pointer-events="none"
+      />
+  `  ;
+    }).join("");
+    
     const livingRoom = layout.find(r => r.id === 6);
 
     const originMarker = livingRoom ? `
