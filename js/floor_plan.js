@@ -144,6 +144,7 @@ window.FloorPlan = {
 
         ${shapes}
         ${wallShapes}
+        ${openingShapes}
         ${compass}
       </svg>
     `;
