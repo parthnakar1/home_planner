@@ -463,3 +463,19 @@ footer {
 .wall-edit-card label { margin: 9px 0 4px; font-size: 11px; }
 .wall-edit-card input { padding: 8px; font-size: 13px; }
 @media(max-width: 420px) { .wall-edit-grid { grid-template-columns: 1fr; } }
+
+/* User-managed doors and windows */
+.opening-manager { margin-top:14px; padding:20px; background:white; border:1px solid var(--line); border-radius:12px; }
+.opening-manager h3 { margin:0 0 6px; color:var(--dark); }
+.opening-manager > div > p { margin:0; color:var(--muted); font-size:12px; line-height:1.5; }
+.opening-form { max-width:720px; margin-top:14px; }
+.opening-form label { display:block; margin:10px 0 5px; font-size:12px; font-weight:600; }
+.opening-form input,.opening-form select { width:100%; padding:9px; border:1px solid #dce1d9; border-radius:7px; font:inherit; }
+.opening-form [hidden] { display:none !important; }
+.opening-form .form-row { margin-top:8px; }
+.opening-form .modal-actions { margin-top:14px; }
+.opening-form #openingStatus { min-height:1em; color:var(--muted); font-size:12px; }
+.opening-list { margin-top:16px; }
+.opening-list-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); font-size:12px; }
+.opening-list-item .button { padding:6px 9px; font-size:11px; }
+@media(max-width:550px) { .opening-list-item { align-items:flex-start; flex-direction:column; } }
