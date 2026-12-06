@@ -11,7 +11,7 @@ window.FloorPlan = {
     const model = window.HomeModel || {};
     const layout = model.layout || [];
     const wallSegments = model.wallSegments || [];
-    console.log("Wall segments loaded:", wallSegments);
+    
     if (!layout.length) {
       host.innerHTML = '<p class="plan-empty">Plan layout is not available.</p>';
       return;
