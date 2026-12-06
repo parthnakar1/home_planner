@@ -3,6 +3,10 @@ window.Home3D = {
   controlsReady: false,
   setMode(mode) {
     this.mode = mode === "walk" ? "walk" : "isometric";
+    const iso = document.getElementById("home3dIsometric");
+    const walk = document.getElementById("home3dWalk");
+    if (iso) iso.setAttribute("aria-pressed", String(this.mode === "isometric"));
+    if (walk) walk.setAttribute("aria-pressed", String(this.mode === "walk"));
     this.render();
   },
   bindControls() {
@@ -11,6 +15,10 @@ window.Home3D = {
     const walk = document.getElementById("home3dWalk");
     if (iso) iso.addEventListener("click", () => this.setMode("isometric"));
     if (walk) walk.addEventListener("click", () => this.setMode("walk"));
+    const reset = document.getElementById("home3dResetCamera");
+    if (reset) reset.addEventListener("click", () => {
+      if (window.HomeWalkthrough) HomeWalkthrough.reset();
+    });
     this.controlsReady = true;
   },
   render() {
