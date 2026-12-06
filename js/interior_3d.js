@@ -25,13 +25,17 @@ let THREE;
   function mat(color, roughness=.78, metalness=0) {
     return new THREE.MeshStandardMaterial({color,roughness,metalness});
   }
-  const materials = {
+  let materials;
+
+  function createMaterials() {
+    materials = {
     wall:new THREE.MeshStandardMaterial({color:"#e7e4dc",roughness:.82,side:THREE.DoubleSide}), exterior:new THREE.MeshStandardMaterial({color:"#d5d8d1",roughness:.82,side:THREE.DoubleSide}), floor:mat("#b9a98e"),
     wood:mat("#8c6245"), woodLight:mat("#b98d67"), fabric:mat("#aeb9ae"),
     fabricLight:mat("#d0d6cc"), dark:mat("#454b4a"), metal:mat("#747d7b",.35,.65),
     glass:new THREE.MeshPhysicalMaterial({color:"#8fc9dd",roughness:.18,metalness:.05,transparent:true,opacity:.48,side:THREE.DoubleSide}),
     trim:mat("#f5f2e9")
-  };
+    };
+  }
 
   function addFurniture(group, item) {
     const length=Number(item.lengthIn)||24, depth=Number(item.depthIn)||24;
@@ -185,6 +189,7 @@ let THREE;
         console.warn("Primary Three.js CDN failed; trying fallback:", primaryError);
         THREE = await import("https://unpkg.com/three@0.170.0/build/three.module.js");
       }
+      createMaterials();
       renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
       renderer.shadowMap.enabled=true;
