@@ -11,8 +11,6 @@
   <script src="js/storage.js" defer></script>
   <script src="js/rooms.js" defer></script>
   <script src="js/floor_plan.js" defer></script>
-  <script src="js/home_3d.js" defer></script>
-  <script src="js/home_walkthrough.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -75,24 +73,10 @@
   <section class="home3d-section" aria-labelledby="home3dTitle">
     <div class="section-heading">
       <div>
-        <h2 id="home3dTitle">3D home view</h2>
-        <p>Switch between an isometric overview and a first-person walkthrough built from the same room, wall and opening data as the 2D plan.</p>
+        <h2 id="home3dTitle">3D home model</h2>
+        <p>Open the dedicated 3D viewer. It uses the same saved rooms, walls, doors and windows as the 2D planner.</p>
       </div>
-      <span class="blueprint-tag">3D PREVIEW</span>
-    </div>
-    <div class="home3d-view-controls" role="group" aria-label="3D view mode">
-      <button type="button" class="button button-secondary" id="home3dIsometric" aria-pressed="true">Isometric</button>
-      <button type="button" class="button button-secondary" id="home3dWalk" aria-pressed="false">First-person</button>
-      <button type="button" class="button button-secondary" id="home3dResetCamera">Reset position</button>
-    </div>
-    <div class="home3d-card">
-      <div class="home3d-canvas" id="home3dCanvas">Loading 3D home view...</div>
-      <div class="home3d-legend">
-        <span><i class="home3d-legend-wall"></i> Walls</span>
-        <span><i class="home3d-legend-floor"></i> Room floors</span>
-        <span><i class="home3d-legend-door"></i> Doors</span>
-        <span><i class="home3d-legend-window"></i> Windows</span>
-      </div>
+      <a class="button primary" href="3d.html">Open 3D viewer</a>
     </div>
   </section>
 
