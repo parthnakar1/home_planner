@@ -41,6 +41,7 @@ window.Home3D = {
       const openingStart = sideStart + start;
       const openingEnd = sideStart + end;
       let neighbour = null;
+      let neighbourThickness = intThickness;
       for (const other of layout) {
         if (other.id === slot.id) continue;
         let gap = Infinity, overlap = 0, opposite = false;
@@ -61,8 +62,13 @@ window.Home3D = {
           overlap = Math.min(slot.yIn + slot.depthIn, other.yIn + other.depthIn) - Math.max(slot.yIn, other.yIn);
           opposite = gap >= -0.01 && gap <= intThickness + 0.01;
         }
-        if (opposite && overlap > 0 && openingStart >= sideStart - 0.01 && openingEnd <= sideEnd + 0.01) {
+        const specialPair = (model.specialWalls || []).find(w =>
+          w.between && w.between.includes(slot.id) && w.between.includes(other.id));
+        const pairThickness = Number(specialPair && specialPair.thicknessIn) || intThickness;
+        if (gap >= -0.01 && gap <= pairThickness + 0.01 && overlap > 0 &&
+            openingStart >= sideStart - 0.01 && openingEnd <= sideEnd + 0.01) {
           neighbour = other;
+          neighbourThickness = pairThickness;
           break;
         }
       }
@@ -70,13 +76,13 @@ window.Home3D = {
         w.between && w.between.includes(slot.id) && w.between.includes(neighbour.id));
       const edit = (roomFor(slot.id) && roomFor(slot.id).wallEdits && roomFor(slot.id).wallEdits[side]) || {};
       const thickness = Number(edit.thicknessIn) || Number(special && special.thicknessIn) ||
-        (neighbour ? intThickness : extThickness);
+        (neighbour ? neighbourThickness : extThickness);
       let coordinate;
       if (side === "north") coordinate = neighbour ? (slot.yIn + slot.depthIn + neighbour.yIn) / 2 : slot.yIn + slot.depthIn + thickness / 2;
       if (side === "south") coordinate = neighbour ? (slot.yIn + neighbour.yIn + neighbour.depthIn) / 2 : slot.yIn - thickness / 2;
       if (side === "east") coordinate = neighbour ? (slot.xIn + slot.widthIn + neighbour.xIn) / 2 : slot.xIn + slot.widthIn + thickness / 2;
       if (side === "west") coordinate = neighbour ? (slot.xIn + neighbour.xIn + neighbour.widthIn) / 2 : slot.xIn - thickness / 2;
-      return { horizontal, coordinate, start: openingStart, end: openingEnd, thickness };
+      return { horizontal, coordinate, start: openingStart, end: openingEnd, thickness, neighbour };
     }
 
     const projected = [];
@@ -169,9 +175,9 @@ window.Home3D = {
       const top = Math.min(ceiling, bottom+openingHeight);
       if (loc.horizontal) {
         if (item.kind === "window" && sill > 0)
-          drawWall("horizontal",loc.coordinate,loc.start,loc.end,loc.thickness,0,sill,"external");
+          drawWall("horizontal",loc.coordinate,loc.start,loc.end,loc.thickness,0,sill,loc.neighbour ? "internal" : "external");
         if (top < ceiling)
-          drawWall("horizontal",loc.coordinate,loc.start,loc.end,loc.thickness,top,ceiling,"external");
+          drawWall("horizontal",loc.coordinate,loc.start,loc.end,loc.thickness,top,ceiling,loc.neighbour ? "internal" : "external");
         const mid = (loc.start+loc.end)/2;
         const z0 = item.kind === "window" ? bottom : 0;
         const p1=project(loc.start,loc.coordinate,z0), p2=project(loc.end,loc.coordinate,z0);
@@ -179,9 +185,9 @@ window.Home3D = {
         markup.push('<polygon points="'+pointList([p1,p2,p3,p4])+'" class="'+(item.kind==="window"?"home3d-glass":"home3d-door")+'"/>');
       } else {
         if (item.kind === "window" && sill > 0)
-          drawWall("vertical",loc.coordinate,loc.start,loc.end,loc.thickness,0,sill,"external");
+          drawWall("vertical",loc.coordinate,loc.start,loc.end,loc.thickness,0,sill,loc.neighbour ? "internal" : "external");
         if (top < ceiling)
-          drawWall("vertical",loc.coordinate,loc.start,loc.end,loc.thickness,top,ceiling,"external");
+          drawWall("vertical",loc.coordinate,loc.start,loc.end,loc.thickness,top,ceiling,loc.neighbour ? "internal" : "external");
         const mid = (loc.start+loc.end)/2;
         const z0 = item.kind === "window" ? bottom : 0;
         const p1=project(loc.coordinate,loc.start,z0), p2=project(loc.coordinate,loc.end,z0);
