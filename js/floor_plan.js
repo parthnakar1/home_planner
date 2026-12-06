@@ -49,9 +49,9 @@ window.FloorPlan = {
     }).join("");
     const wallShapes = wallSegments.map(wall => {
       const x1 = ox + wall.start.xIn * s;
-      const y1 = oy + wall.start.yIn * s;
+      const y1 = oy + (maxY - wall.start.yIn) * s;
       const x2 = ox + wall.end.xIn * s;
-      const y2 = oy + wall.end.yIn * s;
+      const y2 = oy + (maxY - wall.end.yIn) * s;
 
       return `
       <line
