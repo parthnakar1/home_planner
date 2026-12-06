@@ -24,7 +24,7 @@ async function loadHomeModel() {
       layout: rooms.map(room => ({
       id: room.id,
       xIn: room.architecturalXin,
-      yIn: maxArchitecturalY - (room.architecturalYin + room.depthIn),
+      yIn: room.architecturalYin,
       widthIn: room.widthIn,
       depthIn: room.depthIn,
       placementStatus: room.placementStatus
