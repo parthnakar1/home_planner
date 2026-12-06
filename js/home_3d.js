@@ -197,6 +197,15 @@ window.Home3D = {
       }
     });
 
-    host.innerHTML = '<svg class="home3d-svg" viewBox="0 0 '+width.toFixed(1)+' '+height.toFixed(1)+'" role="img" aria-label="Isometric 3D home view">'+markup.join("")+'</svg>';
+    // North is +Y and projects toward the back/top-left; east is +X and projects toward the back/top-right.
+    const compass = '<g class="home3d-compass" aria-label="North and east directions">' +
+      '<line x1="'+(width-42)+'" y1="74" x2="'+(width-64)+'" y2="52" stroke="#34443a" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<polygon points="'+(width-64)+',52 '+(width-65)+',62 '+(width-55)+',53" fill="#34443a"/>' +
+      '<text x="'+(width-76)+'" y="43" font-size="13" font-weight="700" fill="#34443a">N</text>' +
+      '<line x1="'+(width-112)+'" y1="74" x2="'+(width-90)+'" y2="62" stroke="#647568" stroke-width="2" stroke-linecap="round"/>' +
+      '<polygon points="'+(width-90)+',62 '+(width-101)+',62 '+(width-95)+',71" fill="#647568"/>' +
+      '<text x="'+(width-86)+'" y="59" font-size="12" font-weight="700" fill="#647568">E</text>' +
+      '</g>';
+    host.innerHTML = '<svg class="home3d-svg" viewBox="0 0 '+width.toFixed(1)+' '+height.toFixed(1)+'" role="img" aria-label="Isometric 3D home view, north toward the back and top, living room toward the front and bottom">'+markup.join("")+compass+'</svg>';
   }
 };
