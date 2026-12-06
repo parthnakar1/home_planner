@@ -253,7 +253,12 @@ document.addEventListener("DOMContentLoaded", async () => {
   $("rotateFurniture").addEventListener("click", () => {
     const item = currentItems().find(entry => entry.id === selectedId);
     if (!item) return;
+    const before = dimensions(item);
     const candidate = {...item,rotation:((item.rotation||0)+90)%180};
+    const after = dimensions(candidate);
+    // Rotate around the furniture centre, not its southwest corner.
+    candidate.xIn = item.xIn + (before.width - after.width) / 2;
+    candidate.yIn = item.yIn + (before.depth - after.depth) / 2;
     if (!validPlacement(candidate,item.id)) {
       status.textContent = "The rotated item would overlap or extend outside the room.";
       return;
