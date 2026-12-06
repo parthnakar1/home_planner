@@ -514,3 +514,59 @@ footer {
 .walkthrough-canvas { display:block; width:100%; height:420px; cursor:crosshair; outline:none; touch-action:pan-y; }
 .walkthrough-canvas.walk-pointer-locked { cursor:none; }
 .walkthrough-hint { padding:10px 14px; background:#f7f8f5; border-top:1px solid var(--line); color:var(--muted); font-size:11px; }
+
+
+/* Room-specific furniture editor */
+.furniture-page h1 { margin: 8px 0; }
+.furniture-room-bar {
+  display:flex; align-items:end; justify-content:space-between; gap:18px;
+  background:white; border:1px solid var(--line); border-radius:12px;
+  padding:16px 18px; margin:20px 0;
+}
+.furniture-room-bar label,.furniture-tools label { display:block; font-size:13px; font-weight:600; margin:0 0 6px; }
+.furniture-room-bar select,.furniture-tools input,.furniture-tools select {
+  width:100%; padding:10px; border:1px solid #dce1d9; border-radius:7px; font:inherit; background:white;
+}
+.furniture-room-bar > div:first-child { width:min(420px,100%); }
+.furniture-workspace { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:18px; align-items:start; }
+.furniture-plan-card,.furniture-tools { background:white; border:1px solid var(--line); border-radius:12px; padding:18px; min-width:0; }
+.furniture-plan-heading { display:flex; justify-content:space-between; gap:12px; align-items:center; }
+.furniture-plan-heading h2,.furniture-tools h2 { margin:0 0 5px; font-size:19px; }
+.furniture-plan-heading p { margin:0 0 14px; color:var(--muted); font-size:12px; }
+.furniture-canvas { width:100%; overflow:hidden; background:#fbfcfa; border:1px solid var(--line); border-radius:8px; }
+.furniture-svg { display:block; width:100%; height:min(68vh,650px); min-height:340px; touch-action:none; }
+.furniture-grid-line { stroke:#e8ece5; stroke-width:.55; }
+.furniture-room-outline { fill:#f5f7f3; stroke:#596b5b; stroke-width:1.8; }
+.furniture-north,.furniture-dimension-label { fill:#68766a; font-size:7px; }
+.furniture-item { cursor:grab; }
+.furniture-item rect { fill:#dce6d9; stroke:#607a63; stroke-width:1.2; }
+.furniture-item text { fill:#304332; font-size:7px; pointer-events:none; }
+.furniture-item .furniture-size-label { font-size:5.5px; fill:#526454; }
+.furniture-item.selected rect { fill:#c5d9c2; stroke:#2f6940; stroke-width:2.2; }
+.furniture-item.dragging { cursor:grabbing; }
+.furniture-tools h2 { margin-bottom:16px; }
+.furniture-tools > label { margin-top:12px; }
+.furniture-tools > .button { width:100%; margin-top:14px; }
+.furniture-tools .form-row { gap:8px; }
+.furniture-tools .form-row label { margin-top:12px; }
+.furniture-selection,.furniture-list-wrap { border-top:1px solid var(--line); margin-top:20px; padding-top:16px; }
+.furniture-selection h3,.furniture-list-wrap h3 { margin:0 0 10px; font-size:15px; }
+.furniture-selection input:disabled { background:#f5f6f3; color:#8a938a; }
+.furniture-action-buttons { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+.furniture-action-buttons button { padding:9px 7px; font-size:12px; }
+.furniture-action-buttons button:last-child { grid-column:1 / -1; }
+.furniture-list { display:grid; gap:6px; }
+.furniture-list-item { display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%; padding:9px; border:1px solid var(--line); border-radius:7px; background:#fff; text-align:left; cursor:pointer; }
+.furniture-list-item.active { border-color:var(--green); background:#f0f5ee; }
+.furniture-list-item small { color:var(--muted); white-space:nowrap; }
+#furnitureStatus { min-height:18px; color:var(--green); font-size:12px; }
+@media(max-width:800px) {
+  .furniture-workspace { grid-template-columns:1fr; }
+  .furniture-tools { order:2; }
+}
+@media(max-width:550px) {
+  .furniture-room-bar { align-items:flex-start; flex-direction:column; }
+  .furniture-room-bar > div:first-child { width:100%; }
+  .furniture-plan-heading { align-items:flex-start; flex-direction:column; }
+  .furniture-svg { min-height:300px; }
+}
