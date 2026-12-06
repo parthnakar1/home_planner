@@ -212,6 +212,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       grid.join("") +
       clearanceShapes +
       shapes +
+      (camera ? '<g class="furniture-camera-marker"><circle cx="' + (pad+camera.xIn) + '" cy="' + (pad+roomDepth-camera.yIn) + '" r="5"/><line x1="' + (pad+camera.xIn) + '" y1="' + (pad+roomDepth-camera.yIn) + '" x2="' + (pad+camera.xIn+(camera.direction==="east"?14:camera.direction==="west"?-14:0)) + '" y2="' + (pad+roomDepth-camera.yIn+(camera.direction==="north"?-14:camera.direction==="south"?14:0)) + '"/></g>' : '') +
       '<text class="furniture-dimension-label" x="' + (pad+roomWidth/2) + '" y="' + (pad+roomDepth+17) + '" text-anchor="middle">' + roomWidth + ' in</text>' +
       '<text class="furniture-dimension-label" x="8" y="' + (pad+roomDepth/2) + '" text-anchor="middle" transform="rotate(-90 8 ' + (pad+roomDepth/2) + ')">' + roomDepth + ' in</text>' +
       '</svg>';
