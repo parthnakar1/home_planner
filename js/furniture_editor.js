@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   let roomWidth = 0;
   let roomDepth = 0;
   let furnitureByRoom = {};
+  let roomOpenings = { doors: [], windows: [] };
   let selectedId = null;
   let dragState = null;
 
@@ -43,6 +44,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.warn("Unable to load furniture:", error);
     furnitureByRoom = {};
   }
+
+  try {
+    const savedOpenings = localStorage.getItem("homePlannerOpeningsV1");
+    if (savedOpenings) {
+      const parsed = JSON.parse(savedOpenings);
+      roomOpenings = { doors: Array.isArray(parsed.doors) ? parsed.doors : [], windows: Array.isArray(parsed.windows) ? parsed.windows : [] };
+    }
+  } catch (error) { console.warn('Unable to load opening clearances:', error); }
 
   await RoomManager.initialize();
   rooms = RoomManager.rooms || [];
@@ -86,19 +95,40 @@ document.addEventListener("DOMContentLoaded", async () => {
       depth: rotated ? Number(item.lengthIn) : Number(item.depthIn)
     };
   }
+  function openingClearanceZones() {
+    const zones = [];
+    [...roomOpenings.doors.map(item => ({...item,kind:'door'})), ...roomOpenings.windows.map(item => ({...item,kind:'window'}))]
+      .filter(item => Number(item.roomId) === Number(room.id))
+      .forEach(item => {
+        const offset = Number(item.offsetIn), width = Number(item.widthIn);
+        if (!Number.isFinite(offset) || !Number.isFinite(width) || width <= 0) return;
+        const depth = item.kind === 'door' ? ((item.swing || 'inward') === 'outward' ? 12 : Math.max(24,width)) : 12;
+        let zone;
+        if (item.wall === 'south') zone = {x:offset,y:0,width,depth};
+        else if (item.wall === 'north') zone = {x:offset,y:roomDepth-depth,width,depth};
+        else if (item.wall === 'west') zone = {x:0,y:offset,width:depth,depth:width};
+        else if (item.wall === 'east') zone = {x:roomWidth-depth,y:offset,width:depth,depth:width};
+        if (!zone) return;
+        zone.x = Math.max(0,zone.x); zone.y = Math.max(0,zone.y);
+        zone.width = Math.min(zone.width,roomWidth-zone.x); zone.depth = Math.min(zone.depth,roomDepth-zone.y);
+        zone.kind = item.kind; zone.label = item.kind === 'door' ? 'Door clearance' : 'Window access';
+        if (zone.width > 0 && zone.depth > 0) zones.push(zone);
+      });
+    return zones;
+  }
+  function overlaps(a,b) {
+    return a.x < b.x+b.width-0.01 && a.x+a.width > b.x+0.01 && a.y < b.y+b.depth-0.01 && a.y+a.depth > b.y+0.01;
+  }
   function validPlacement(candidate, ignoreId = null) {
     const size = dimensions(candidate);
     const x = Number(candidate.xIn), y = Number(candidate.yIn);
-    if (![x,y,size.width,size.depth].every(Number.isFinite) ||
-        x < 0 || y < 0 || x + size.width > roomWidth + 0.001 ||
-        y + size.depth > roomDepth + 0.001) return false;
+    if (![x,y,size.width,size.depth].every(Number.isFinite) || x < 0 || y < 0 || x+size.width > roomWidth+0.001 || y+size.depth > roomDepth+0.001) return false;
+    const footprint = {x,y,width:size.width,depth:size.depth};
+    if (openingClearanceZones().some(zone => overlaps(footprint,zone))) return false;
     return !currentItems().some(item => {
       if (item.id === ignoreId) return false;
       const other = dimensions(item);
-      return x < item.xIn + other.width - 0.01 &&
-        x + size.width > item.xIn + 0.01 &&
-        y < item.yIn + other.depth - 0.01 &&
-        y + size.depth > item.yIn + 0.01;
+      return overlaps(footprint,{x:Number(item.xIn),y:Number(item.yIn),width:other.width,depth:other.depth});
     });
   }
   function syncSelectedControls() {
@@ -150,6 +180,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       const sy = pad + roomDepth - y;
       grid.push('<line class="furniture-grid-line" x1="' + pad + '" y1="' + sy + '" x2="' + (pad+roomWidth) + '" y2="' + sy + '"/>');
     }
+    const clearanceShapes = openingClearanceZones().map(zone => {
+      const x = pad + zone.x, y = pad + roomDepth - zone.y - zone.depth;
+      return '<g class="furniture-clearance ' + zone.kind + '"><rect x="' + x + '" y="' + y + '" width="' + zone.width + '" height="' + zone.depth + '"/><text x="' + (x+zone.width/2) + '" y="' + (y+zone.depth/2) + '" text-anchor="middle" dominant-baseline="middle">' + escapeHtml(zone.label) + '</text></g>';
+    }).join('');
     const shapes = currentItems().map(item => {
       const size = dimensions(item);
       const x = pad + item.xIn;
@@ -164,6 +198,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       '<text class="furniture-north" x="' + (pad+roomWidth-3) + '" y="14" text-anchor="end">N ↑</text>' +
       '<rect class="furniture-room-outline" x="' + pad + '" y="' + pad + '" width="' + roomWidth + '" height="' + roomDepth + '"/>' +
       grid.join("") +
+      clearanceShapes +
       shapes +
       '<text class="furniture-dimension-label" x="' + (pad+roomWidth/2) + '" y="' + (pad+roomDepth+17) + '" text-anchor="middle">' + roomWidth + ' in</text>' +
       '<text class="furniture-dimension-label" x="8" y="' + (pad+roomDepth/2) + '" text-anchor="middle" transform="rotate(-90 8 ' + (pad+roomDepth/2) + ')">' + roomDepth + ' in</text>' +
@@ -228,7 +263,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       xIn:(roomWidth-length)/2, yIn:(roomDepth-depth)/2
     };
     if (!validPlacement(candidate)) {
-      status.textContent = "This item does not fit in the available space at the centre. Reduce its size or move existing items first.";
+      status.textContent = "This item overlaps a door/window clearance area, another item, or does not fit at the centre. Move existing items or reduce its size.";
       return;
     }
     currentItems().push(candidate);
@@ -244,7 +279,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (![length,depth].every(value => Number.isFinite(value) && value > 0) ||
         (height !== null && (!Number.isFinite(height) || height < 0)) ||
         !validPlacement(candidate,item.id)) {
-      status.textContent = "The updated size is invalid, overlaps another item, or extends outside the room.";
+      status.textContent = "The updated size overlaps a door/window clearance area, another item, or extends outside the room.";
       return;
     }
     Object.assign(item,candidate);
@@ -290,7 +325,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (validPlacement(candidate,item.id)) {
         Object.assign(item,candidate); save();
       } else {
-        status.textContent = "Furniture must stay inside the room and cannot overlap another item.";
+        status.textContent = "Furniture must stay inside the room and cannot overlap another item or a door/window clearance area.";
       }
     }
     dragState = null;
