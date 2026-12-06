@@ -212,7 +212,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       grid.join("") +
       clearanceShapes +
       shapes +
-      (camera ? '<g class="furniture-camera-marker"><circle cx="' + (pad+camera.xIn) + '" cy="' + (pad+roomDepth-camera.yIn) + '" r="5"/><line x1="' + (pad+camera.xIn) + '" y1="' + (pad+roomDepth-camera.yIn) + '" x2="' + (pad+camera.xIn+(camera.direction==="east"?14:camera.direction==="west"?-14:0)) + '" y2="' + (pad+roomDepth-camera.yIn+(camera.direction==="north"?-14:camera.direction==="south"?14:0)) + '"/></g>' : '') +
+      (camera ? '<g class="furniture-camera-marker"><circle cx="' + (pad+camera.xIn) + '" cy="' + (pad+roomDepth-camera.yIn) + '" r="5"/><line x1="' + (pad+camera.xIn) + '" y1="' + (pad+roomDepth-camera.yIn) + '" x2="' + (pad+camera.xIn+14*Math.sin((camera.headingDeg||0)*Math.PI/180)) + '" y2="' + (pad+roomDepth-camera.yIn-14*Math.cos((camera.headingDeg||0)*Math.PI/180)) + '"/></g>' : '') +
       '<text class="furniture-dimension-label" x="' + (pad+roomWidth/2) + '" y="' + (pad+roomDepth+17) + '" text-anchor="middle">' + roomWidth + ' in</text>' +
       '<text class="furniture-dimension-label" x="8" y="' + (pad+roomDepth/2) + '" text-anchor="middle" transform="rotate(-90 8 ' + (pad+roomDepth/2) + ')">' + roomDepth + ' in</text>' +
       '</svg>';
@@ -252,9 +252,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   function cameraForRoom() {
     const saved = interiorViews[String(room.id)];
     if (saved && Number.isFinite(Number(saved.xIn)) && Number.isFinite(Number(saved.yIn))) {
-      return { xIn:Number(saved.xIn), yIn:Number(saved.yIn), direction:saved.direction || "north", eyeHeightIn:Number(saved.eyeHeightIn) || 60, fovDeg:Number(saved.fovDeg) || 110 };
+      const legacyHeadings = { north:0, east:90, south:180, west:270 };
+      const headingDeg = Number.isFinite(Number(saved.headingDeg)) ? Number(saved.headingDeg) : (legacyHeadings[saved.direction] ?? 0);
+      return { xIn:Number(saved.xIn), yIn:Number(saved.yIn), headingDeg, eyeHeightIn:Number(saved.eyeHeightIn) || 60, fovDeg:Number(saved.fovDeg) || 110 };
     }
-    return { xIn:roomWidth/2, yIn:Math.min(24,roomDepth/3), direction:"north", eyeHeightIn:60, fovDeg:110 };
+    return { xIn:roomWidth/2, yIn:Math.min(24,roomDepth/3), headingDeg:0, eyeHeightIn:60, fovDeg:110 };
   }
   function saveCamera() {
     if (!room || !camera) return;
@@ -266,7 +268,10 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function updateCameraControls() {
     if (!camera) return;
-    $("interiorDirection").value = camera.direction;
+    const heading = ((Number(camera.headingDeg) % 360) + 360) % 360;
+    const cardinal = heading === 0 ? "North" : heading === 90 ? "East" : heading === 180 ? "South" : heading === 270 ? "West" : "";
+    $("interiorHeading").value = Math.round(heading);
+    $("interiorHeadingValue").textContent = Math.round(heading) + "°" + (cardinal ? " · " + cardinal : "");
     $("interiorEyeHeight").value = camera.eyeHeightIn;
     $("interiorFov").value = camera.fovDeg;
     $("interiorFovValue").textContent = camera.fovDeg + "°";
@@ -283,10 +288,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     const sky=ctx.createLinearGradient(0,0,0,H);
     sky.addColorStop(0,"#e8eef0"); sky.addColorStop(.62,"#f5f4ee"); sky.addColorStop(1,"#d8d5ca");
     ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
-    const directions = {
-      north:{x:0,y:1}, east:{x:1,y:0}, south:{x:0,y:-1}, west:{x:-1,y:0}
-    };
-    const forward=directions[camera.direction] || directions.north;
+    const heading=(Number(camera.headingDeg)||0)*Math.PI/180;
+    // Heading is clockwise from north: 0° north, 90° east.
+    const forward={x:Math.sin(heading),y:Math.cos(heading)};
     const right={x:forward.y,y:-forward.x};
     const eye=Math.max(24,Math.min(96,Number(camera.eyeHeightIn)||60));
     const farCorners=[[0,0],[roomWidth,0],[roomWidth,roomDepth],[0,roomDepth]];
@@ -380,7 +384,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Subtle horizon and viewpoint caption.
     ctx.fillStyle="rgba(255,255,255,.72)"; ctx.fillRect(14,H-34,260,22);
     ctx.fillStyle="#48534a"; ctx.font="12px sans-serif"; ctx.textAlign="left";
-    ctx.fillText("View facing "+camera.direction.toUpperCase()+" · eye height "+eye+"″",24,H-19);
+    ctx.fillText("View heading "+Math.round(camera.headingDeg)+"° · eye height "+eye+"″",24,H-19);
   }
 
   function loadRoom() {
@@ -398,9 +402,10 @@ document.addEventListener("DOMContentLoaded", async () => {
     status.textContent = "";
   }
 
-  $("interiorDirection").addEventListener("change", () => {
+  $("interiorHeading").addEventListener("input", () => {
     if (!camera) return;
-    camera.direction = $("interiorDirection").value;
+    camera.headingDeg = Number($("interiorHeading").value);
+    updateCameraControls();
     saveCamera(); drawInteriorView(); render();
   });
   $("interiorEyeHeight").addEventListener("change", () => {
