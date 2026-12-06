@@ -188,50 +188,7 @@
     }
   ],
   "openings": {
-    "doors": [
-      {
-        "id": "main-entry",
-        "roomId": 6,
-        "kind": "door",
-        "widthIn": 33,
-        "swing": "inward",
-        "hinge": "west-left",
-        "material": "wood",
-        "leafThicknessIn": 2,
-        "positionStatus": "approximate"
-      },
-      {
-        "id": "bedroom-door",
-        "roomId": 1,
-        "kind": "door",
-        "widthIn": 33,
-        "swing": "north",
-        "hinge": "west-left",
-        "positionStatus": "not-yet-dimensioned"
-      },
-      {
-        "id": "upper-washroom-door",
-        "roomId": 2,
-        "kind": "door",
-        "widthIn": 24,
-        "swing": "north-inward",
-        "hinge": "left",
-        "positionStatus": "approximately-centred"
-      },
-      {
-        "id": "lower-washroom-door",
-        "roomId": 3,
-        "kind": "door",
-        "widthIn": 24,
-        "swing": "east-inward",
-        "hinge": "right",
-        "cornerGapIn": {
-          "min": 1,
-          "max": 2
-        },
-        "positionStatus": "right-end-approximate"
-      }
-    ],
+    "doors": [],
     "openConnections": [
       {
         "id": "kitchen-living-opening",
@@ -267,50 +224,7 @@
         "status": "confirmed-open-connection"
       }
     ],
-    "windows": [
-      {
-        "id": "bedroom-window",
-        "roomId": 1,
-        "wall": "east",
-        "leftMarginIn": 16,
-        "rightMarginIn": 21,
-        "sillHeightIn": 18,
-        "heightIn": 78,
-        "type": "sliding",
-        "frame": "aluminium",
-        "frameColour": "white",
-        "glass": "clear",
-        "status": "approximate"
-      },
-      {
-        "id": "living-window",
-        "roomId": 6,
-        "wall": "east",
-        "leftMarginIn": 18,
-        "rightMarginIn": 18,
-        "sillHeightIn": 18,
-        "heightIn": 78,
-        "type": "sliding",
-        "frame": "aluminium",
-        "frameColour": "white",
-        "glass": "clear",
-        "status": "approximate"
-      },
-      {
-        "id": "kitchen-window",
-        "roomId": 5,
-        "wall": "east",
-        "leftMarginIn": 24,
-        "rightMarginIn": 24,
-        "sillHeightIn": 24,
-        "heightIn": 78,
-        "type": "sliding",
-        "frame": "aluminium",
-        "frameColour": "white",
-        "glass": "clear",
-        "status": "approximate"
-      }
-    ]
+    "windows": []
   },
   "specialWalls": [
     {
