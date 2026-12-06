@@ -25,8 +25,31 @@
     "profile": "flat-uniform",
     "status": "default-estimate"
   },
-  "wallModelStatus": "not-yet-defined",
-  "wallSegments": [],
+    "wallModelStatus": "partially-defined",
+  "wallSegments": [
+    {
+      "id": "kitchen-living-solid-wall",
+      "between": [5, 6],
+      "start": {
+        "xIn": 35,
+        "yIn": 136
+      },
+      "end": {
+        "xIn": 159,
+        "yIn": 136
+      },
+      "thicknessIn": 4.5,
+      "wallType": "internal",
+      "lengthIn": 124,
+      "profile": "flat-uniform",
+      "recess": {
+        "exists": true,
+        "dimensionsStatus": "pending"
+      },
+      "positionStatus": "provisional",
+      "status": "length-confirmed-position-provisional"
+    }
+  ],
   "layoutStatus": "provisional-room-placement",
   "layoutNotes": [
     "Bedroom, passage, kitchen and living room share the same west/left alignment datum.",
