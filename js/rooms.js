@@ -27,7 +27,13 @@ const RoomManager = {
   },
 
   persist() {
-    if (saveRooms(this.rooms)) this.render();
+  if (saveRooms(this.rooms)) {
+    this.render();
+
+    if (window.FloorPlan) {
+      FloorPlan.render();
+      }
+    }
   },
 
   render() {
