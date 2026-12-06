@@ -485,3 +485,21 @@ footer {
 .plan-door line { stroke:#9a5b32; stroke-width:2.2; stroke-linecap:round; fill:none; pointer-events:none; }
 .plan-door path { stroke:#b4774d; stroke-width:1.5; fill:none; pointer-events:none; }
 .plan-window line { stroke:#287fb5; stroke-width:2.2; stroke-linecap:round; fill:none; pointer-events:none; }
+
+
+/* Isometric 3D home preview */
+.home3d-section { margin-top:28px; }
+.home3d-card { background:#fff; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+.home3d-canvas { min-height:260px; overflow:auto; padding:18px; background:linear-gradient(180deg,#f8faf7 0%,#eef2ed 100%); }
+.home3d-canvas svg { display:block; width:min(100%,900px); height:auto; margin:0 auto; }
+.home3d-label { font-size:11px; font-weight:700; fill:#39463b; text-anchor:middle; dominant-baseline:middle; paint-order:stroke; stroke:#f7f7ef; stroke-width:3px; stroke-linejoin:round; }
+.home3d-glass { fill:#6fb7d7; fill-opacity:.72; stroke:#246f91; stroke-width:1.1; }
+.home3d-door { fill:#a8754c; fill-opacity:.88; stroke:#68452f; stroke-width:1; }
+.home3d-legend { display:flex; flex-wrap:wrap; gap:16px; padding:12px 18px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; }
+.home3d-legend span { display:flex; align-items:center; gap:6px; }
+.home3d-legend i { display:inline-block; width:14px; height:10px; border-radius:2px; }
+.home3d-legend-wall { background:#929e92; }
+.home3d-legend-floor { background:#eee9dc; border:1px solid #a4a99e; }
+.home3d-legend-door { background:#a8754c; }
+.home3d-legend-window { background:#6fb7d7; }
+@media(max-width:600px) { .home3d-canvas { padding:8px; min-height:200px; } .home3d-legend { gap:10px; } }
