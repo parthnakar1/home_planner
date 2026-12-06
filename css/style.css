@@ -613,3 +613,12 @@ footer {
 .interior-view-controls output { font-weight:700; color:var(--green); }
 .interior-view-canvas-wrap { background:#e8eef0; }
 #interiorPerspectiveCanvas { aspect-ratio: 1200 / 520; }
+
+
+/* Three.js stationary interior renderer */
+#interiorPerspectiveCanvas { display:none !important; }
+#interior3dViewport { position:relative; width:100%; height: min(68vw, 620px); min-height:360px; overflow:hidden; background:linear-gradient(180deg,#dfe8ec 0%,#f1eee6 100%); }
+#interior3dViewport canvas { display:block; width:100%; height:100%; outline:none; }
+.interior-3d-loading { position:absolute; inset:0; display:grid; place-items:center; color:#59665d; font-size:13px; }
+.interior-3d-error { position:absolute; inset:0; display:grid; place-items:center; padding:24px; text-align:center; color:#754b3d; background:#f7f2ed; font-size:13px; }
+@media(max-width:600px) { #interior3dViewport { height:62vw; min-height:280px; } }
