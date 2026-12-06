@@ -319,3 +319,11 @@ window.FloorPlan = {
     return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
   }
 };
+
+ 
+// Refresh the overall blueprint when furniture is changed in another tab.
+window.addEventListener("storage", event => {
+  if (event.key === "homePlannerFurnitureV1" && window.FloorPlan) {
+    FloorPlan.render();
+  }
+});
