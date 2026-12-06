@@ -82,9 +82,10 @@
       <div class="interior-view-controls">
         <div><label for="interiorDirection">Look towards</label><select id="interiorDirection"><option value="north">North</option><option value="east">East</option><option value="south">South</option><option value="west">West</option></select></div>
         <div><label for="interiorEyeHeight">Camera height above floor (in)</label><input id="interiorEyeHeight" type="number" min="24" max="96" step="1" value="60"></div>
+        <div class="interior-fov-control"><label for="interiorFov">Viewing angle: <output id="interiorFovValue">110°</output></label><input id="interiorFov" type="range" min="80" max="130" step="1" value="110"></div>
         <div class="interior-camera-position" id="interiorCameraPosition">Camera position: not set</div>
       </div>
-      <div class="interior-view-canvas-wrap"><canvas id="interiorPerspectiveCanvas" width="960" height="540" aria-label="Stationary perspective view from inside the selected room"></canvas></div>
+      <div class="interior-view-canvas-wrap"><canvas id="interiorPerspectiveCanvas" width="1200" height="520" aria-label="Stationary perspective view from inside the selected room"></canvas></div>
       <p class="field-help">This is a fixed viewpoint, not a walkthrough. Furniture is shown using its floor position, dimensions and bottom elevation.</p>
       <p id="interiorViewStatus" class="muted-label" role="status" aria-live="polite"></p>
     </section>
