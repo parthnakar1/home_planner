@@ -1,102 +1,70 @@
-
 window.FloorPlan = {
   selectedId: null,
-
-  // Schematic positions, not architectural scale.
-  layout: [
-    { id: 2, x: 130, y: 25, w: 310, h: 85 },
-    { id: 1, x: 130, y: 120, w: 310, h: 175 },
-    { id: 3, x: 290, y: 305, w: 150, h: 85 },
-    { id: 4, x: 130, y: 305, w: 150, h: 85 },
-    { id: 5, x: 130, y: 400, w: 310, h: 145 },
-    { id: 6, x: 130, y: 555, w: 310, h: 165 }
-  ],
+  scale: 1.12,
+  padding: 42,
 
   render() {
     const host = document.getElementById("floorplanCanvas");
     if (!host || !window.RoomManager) return;
 
     const rooms = RoomManager.rooms;
+    const model = window.HomeModel || {};
+    const layout = model.layout || [];
+    if (!layout.length) {
+      host.innerHTML = '<p class="plan-empty">Plan layout is not available.</p>';
+      return;
+    }
 
-    const shapes = this.layout.map(slot => {
+    const s = this.scale;
+    const p = this.padding;
+    const minX = Math.min(...layout.map(r => r.xIn));
+    const minY = Math.min(...layout.map(r => r.yIn));
+    const maxX = Math.max(...layout.map(r => r.xIn + r.widthIn));
+    const maxY = Math.max(...layout.map(r => r.yIn + r.depthIn));
+    const width = (maxX - minX) * s + p * 2;
+    const height = (maxY - minY) * s + p * 2 + 30;
+    const ox = p - minX * s;
+    const oy = p + 24 - minY * s;
+
+    const shapes = layout.map(slot => {
       const room = rooms.find(r => r.id === slot.id);
       if (!room) return "";
-
+      const x = ox + slot.xIn * s;
+      const y = oy + slot.yIn * s;
+      const w = slot.widthIn * s;
+      const h = slot.depthIn * s;
       const selected = this.selectedId === room.id;
-      const fill = selected ? "#dcebd9" : "#f8faf6";
-      const stroke = selected ? "#426c4b" : "#8c9a8c";
-
+      const fill = selected ? "#dcebd9" : (room.type === "Washroom" ? "#edf1f3" : "#fbfcf8");
       const label = this.escape(room.name);
-      const dimensions = this.escape(
-        room.length && room.width
-          ? `${room.length} × ${room.width}`
-          : "Dimensions not set"
-      );
-
-      const eastWindow = [1, 5, 6].includes(room.id)
-        ? `<line x1="${slot.w}" y1="${slot.h * 0.35}"
-             x2="${slot.w}" y2="${slot.h * 0.65}"
-             stroke="#3189c8" stroke-width="8"
-             stroke-linecap="square"/>`
-        : "";
-
-      const entrance = room.id === 6
-        ? `<path d="M 0 ${slot.h - 22} L 0 ${slot.h - 2}
-                 L 24 ${slot.h - 2}"
-                 fill="none" stroke="#a66a3e"
-                 stroke-width="4"/>`
-        : "";
-
+      const dimensions = `${this.escape(room.length || "")} × ${this.escape(room.width || "")}`;
+      const status = slot.placementStatus === "aligned-left-provisional" ? "Aligned left" : "Provisional position";
       return `
-        <g class="plan-room ${selected ? "selected" : ""}"
-           data-room-id="${room.id}"
-           role="button"
-           tabindex="0"
-           aria-label="${label}, ${dimensions}"
-           transform="translate(${slot.x},${slot.y})">
-
-          <rect x="0" y="0" width="${slot.w}" height="${slot.h}"
-                rx="2" fill="${fill}" stroke="${stroke}"
-                stroke-width="${selected ? 3 : 2}"/>
-
-          ${eastWindow}
-          ${entrance}
-
-          <text x="${slot.w / 2}" y="${slot.h / 2 - 8}"
-                text-anchor="middle" class="plan-label">
-            ${label}
-          </text>
-
-          <text x="${slot.w / 2}" y="${slot.h / 2 + 17}"
-                text-anchor="middle" class="plan-dimension">
-            ${dimensions}
-          </text>
+        <g class="plan-room ${selected ? "selected" : ""}" data-room-id="${room.id}" role="button" tabindex="0" aria-label="${label}, ${dimensions}">
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${fill}" stroke="${selected ? "#426c4b" : "#35463a"}" stroke-width="${selected ? 4 : 3}" />
+          <text x="${x + w/2}" y="${y + h/2 - 7}" text-anchor="middle" class="plan-label">${label}</text>
+          <text x="${x + w/2}" y="${y + h/2 + 13}" text-anchor="middle" class="plan-dimension">${dimensions}</text>
+          <title>${label} — ${dimensions} — ${status}</title>
         </g>`;
     }).join("");
 
+    // The continuous west-side alignment is drawn once as a reference datum.
+    const aligned = layout.filter(r => [1, 4, 5, 6].includes(r.id));
+    const lineX = ox;
+    const lineTop = Math.min(...aligned.map(r => r.yIn)) * s + oy;
+    const lineBottom = Math.max(...aligned.map(r => r.yIn + r.depthIn)) * s + oy;
+
     host.innerHTML = `
-      <svg viewBox="0 0 600 770"
-           role="group"
-           aria-label="Approximate home floor plan">
-
-        <text x="285" y="15" text-anchor="middle"
-              class="plan-direction">NORTH ↑</text>
-
-        <text x="465" y="380" class="plan-direction">EAST →</text>
-
+      <svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Dimensioned working floor plan">
+        <text x="${width/2}" y="16" text-anchor="middle" class="plan-direction">NORTH ↑</text>
         ${shapes}
-
-        <text x="285" y="750" text-anchor="middle"
-              class="plan-direction">SOUTH ↓</text>
-
-        <text x="85" y="380" text-anchor="middle"
-              class="plan-direction">WEST</text>
+        <line x1="${lineX}" y1="${lineTop}" x2="${lineX}" y2="${lineBottom}" stroke="#b05c35" stroke-width="2" stroke-dasharray="6 4" pointer-events="none" />
+        <text x="${lineX + 7}" y="${lineBottom + 13}" class="plan-direction">Continuous west alignment</text>
+        <text x="${width - 12}" y="${height - 8}" text-anchor="end" class="plan-direction">EAST →</text>
       </svg>
     `;
 
     host.querySelectorAll(".plan-room").forEach(element => {
       const select = () => this.select(Number(element.dataset.roomId));
-
       element.addEventListener("click", select);
       element.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") {
@@ -105,7 +73,6 @@ window.FloorPlan = {
         }
       });
     });
-
     this.renderDetails();
   },
 
@@ -117,45 +84,23 @@ window.FloorPlan = {
   renderDetails() {
     const panel = document.getElementById("selectedRoomInfo");
     if (!panel) return;
-
-    const room = RoomManager.rooms.find(
-      r => r.id === this.selectedId
-    );
-
+    const room = RoomManager.rooms.find(r => r.id === this.selectedId);
     if (!room) {
       panel.innerHTML = "Select a room on the blueprint to see its details.";
       return;
     }
-
     panel.innerHTML = `
-      <div class="selected-room-heading">
-        <div>
-          <span class="muted-label">SELECTED SPACE</span>
-          <h3>${this.escape(room.name)}</h3>
-        </div>
-        <button class="button secondary"
-                id="editSelectedRoom">Edit room</button>
-      </div>
-      <p><strong>Type:</strong> ${this.escape(room.type)}</p>
-      <p><strong>Length:</strong> ${this.escape(room.length || "Not set")}</p>
-      <p><strong>Width:</strong> ${this.escape(room.width || "Not set")}</p>
-      ${room.height ? `<p><strong>Ceiling:</strong> ${this.escape(room.height)}</p>` : ""}
+      <div class="selected-room-heading"><div><span class="muted-label">SELECTED SPACE</span><h3>${this.escape(room.name)}</h3></div><button class="button secondary" id="editSelectedRoom">Edit room</button></div>
+      <p><strong>Usable dimensions:</strong> ${this.escape(room.length || "Not set")} × ${this.escape(room.width || "Not set")}</p>
+      <p><strong>Ceiling:</strong> ${this.escape(room.height || "10 ft default")}</p>
       ${room.notes ? `<p>${this.escape(room.notes)}</p>` : ""}
     `;
-
-    document.getElementById("editSelectedRoom")
-      .addEventListener("click", () => {
-        document.querySelector(`[data-edit="${room.id}"]`)?.click();
-      });
+    document.getElementById("editSelectedRoom").addEventListener("click", () => {
+      document.querySelector(`[data-edit="${room.id}"]`)?.click();
+    });
   },
 
   escape(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#039;"
-    })[char]);
+    return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[char]);
   }
 };
