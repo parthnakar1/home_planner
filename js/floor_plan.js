@@ -43,7 +43,7 @@ window.FloorPlan = {
       const status = slot.placementStatus === "aligned-left-provisional" ? "Aligned left" : "Provisional position";
       return `
         <g class="plan-room ${selected ? "selected" : ""}" data-room-id="${room.id}" role="button" tabindex="0" aria-label="${label}, ${dimensions}">
-          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${fill}" stroke="${selected ? "#426c4b" : "#35463a"}" stroke-width="${selected ? 4 : 3}" />
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="${fill}" stroke="${selected ? "#426c4b" : "#8b978d"}" stroke-width="${selected ? 2 : 1.5}" stroke-dasharray="5 4" />
           <text x="${x + w/2}" y="${y + h/2 - 7}" text-anchor="middle" class="plan-label">${label}</text>
           <text x="${x + w/2}" y="${y + h/2 + 13}" text-anchor="middle" class="plan-dimension">${dimensions}</text>
           <title>${label} — ${dimensions} — ${status}</title>
@@ -69,29 +69,14 @@ window.FloorPlan = {
   `  ;
     }).join("");
     
-    const livingRoom = layout.find(r => r.id === 6);
-
-    const originMarker = livingRoom ? `
-    <circle
-      cx="${ox + livingRoom.xIn * s}"
-      cy="${oy + (livingRoom.yIn + livingRoom.depthIn) * s}"
-      r="5"
-      fill="#b05c35"
-      stroke="#ffffff"
-      stroke-width="2"
-    />
-    <text
-      x="${ox + livingRoom.xIn * s + 10}"
-      y="${oy + (livingRoom.yIn + livingRoom.depthIn) * s - 8}"
-      class="plan-direction"
-      >(0, 0) ORIGIN</text>
-`     : "";
-
-    // The continuous west-side alignment is drawn once as a reference datum.
-    const aligned = layout.filter(r => [1, 4, 5, 6].includes(r.id));
-    const lineX = ox;
-    const lineTop = Math.min(...aligned.map(r => r.yIn)) * s + oy;
-    const lineBottom = Math.max(...aligned.map(r => r.yIn + r.depthIn)) * s + oy;
+    // Cardinal directions only, grouped in the upper-right corner.
+    const compass = `
+      <g class="plan-compass" aria-label="Cardinal directions">
+        <text x="${width - 24}" y="30" text-anchor="middle">N</text>
+        <text x="${width - 24}" y="70" text-anchor="middle">S</text>
+        <text x="${width - 48}" y="50" text-anchor="middle">W</text>
+        <text x="${width - 2}" y="50" text-anchor="end">E</text>
+      </g>`;
 
     host.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Dimensioned working floor plan">
@@ -100,43 +85,10 @@ window.FloorPlan = {
           <path d="M0,0 L6,3 L0,6 Z" fill="#2878b5" />
           </marker>
         </defs>
-        <text x="${width/2}" y="16" text-anchor="middle" class="plan-direction">NORTH ↑</text>
+
         ${shapes}
         ${wallShapes}
-        <line x1="${lineX}" y1="${lineTop}" x2="${lineX}" y2="${lineBottom}" stroke="#b05c35" stroke-width="2" stroke-dasharray="6 4" pointer-events="none" />
-        <text x="${lineX + 7}" y="${lineBottom + 13}" class="plan-direction">Continuous west alignment</text>
-        ${originMarker}
-        <line
-          x1="${ox + livingRoom.xIn * s}"
-          y1="${oy + (livingRoom.yIn + livingRoom.depthIn) * s}"
-          x2="${ox + livingRoom.xIn * s + 60}"
-          y2="${oy + (livingRoom.yIn + livingRoom.depthIn) * s}"
-          stroke="#2878b5"
-          stroke-width="2"
-          marker-end="url(#axisArrow)"
-          pointer-events="none"
-        />
-        <line
-          x1="${ox + livingRoom.xIn * s}"
-          y1="${oy + (livingRoom.yIn + livingRoom.depthIn) * s}"
-          x2="${ox + livingRoom.xIn * s}"
-          y2="${oy + (livingRoom.yIn + livingRoom.depthIn) * s - 60}"
-          stroke="#2878b5"
-          stroke-width="2"
-          marker-end="url(#axisArrow)"
-          pointer-events="none"
-        />
-        <text
-          x="${ox + livingRoom.xIn * s + 66}"
-          y="${oy + (livingRoom.yIn + livingRoom.depthIn) * s + 4}"
-          class="plan-direction"
-        >X (EAST)</text>
-        <text
-          x="${ox + livingRoom.xIn * s - 5}"
-          y="${oy + (livingRoom.yIn + livingRoom.depthIn) * s - 67}"
-          class="plan-direction"
-        >Y (NORTH)</text>
-        <text x="${width - 12}" y="${height - 8}" text-anchor="end" class="plan-direction">EAST →</text>
+        ${compass}
       </svg>
     `;
 
