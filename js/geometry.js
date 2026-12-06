@@ -109,12 +109,28 @@ window.HomeGeometry = {
     layout.forEach(room => {
       const x1 = room.xIn, x2 = room.xIn + room.widthIn;
       const y1 = room.yIn, y2 = room.yIn + room.depthIn;
-      edges.push(
-        { roomId: room.id, orientation: "horizontal", coordinateIn: y1, startIn: x1, endIn: x2, side: "north" },
-        { roomId: room.id, orientation: "horizontal", coordinateIn: y2, startIn: x1, endIn: x2, side: "south" },
-        { roomId: room.id, orientation: "vertical", coordinateIn: x1, startIn: y1, endIn: y2, side: "west" },
-        { roomId: room.id, orientation: "vertical", coordinateIn: x2, startIn: y1, endIn: y2, side: "east" }
-      );
+      const addEdge = (orientation, coordinateIn, startIn, endIn, side) => {
+        const edit = room.wallEdits?.[side] || {};
+        const edgeLength = endIn - startIn;
+        const offsetIn = Number.isFinite(Number(edit.offsetIn)) ? Number(edit.offsetIn) : 0;
+        const lengthIn = edit.lengthIn === undefined || edit.lengthIn === null || edit.lengthIn === ""
+          ? edgeLength
+          : Number(edit.lengthIn);
+        if (!Number.isFinite(lengthIn) || !Number.isFinite(offsetIn) ||
+            offsetIn < 0 || lengthIn < 0 || offsetIn + lengthIn > edgeLength + eps) return;
+        edges.push({
+          roomId: room.id, orientation, coordinateIn,
+          startIn: startIn + offsetIn, endIn: startIn + offsetIn + lengthIn,
+          originalStartIn: startIn, originalEndIn: endIn, side,
+          thicknessOverrideIn: Number.isFinite(Number(edit.thicknessIn)) && edit.thicknessIn !== ""
+            ? Number(edit.thicknessIn) : null
+        });
+      };
+      // Coordinates are north-positive: north is the high-Y edge.
+      addEdge("horizontal", y2, x1, x2, "north");
+      addEdge("horizontal", y1, x1, x2, "south");
+      addEdge("vertical", x1, y1, y2, "west");
+      addEdge("vertical", x2, y1, y2, "east");
     });
 
     const groups = new Map();
@@ -160,18 +176,26 @@ window.HomeGeometry = {
 
     const segments = [];
     groups.forEach(group => {
-      const breaks = [...new Set(group.flatMap(e => [e.startIn, e.endIn]))].sort((a, b) => a - b);
+      const breaks = [...new Set(group.flatMap(e => [e.startIn, e.endIn, e.originalStartIn, e.originalEndIn]))].sort((a, b) => a - b);
       for (let i = 0; i < breaks.length - 1; i++) {
         const startIn = breaks[i], endIn = breaks[i + 1];
         if (endIn - startIn <= eps) continue;
         const mid = (startIn + endIn) / 2;
+        const originalCovering = group.filter(e => mid > e.originalStartIn - eps && mid < e.originalEndIn + eps);
         const covering = group.filter(e => mid > e.startIn - eps && mid < e.endIn + eps);
         if (!covering.length) continue;
+        // On a shared boundary, retain a segment only when both room-side
+        // wall definitions include it; shortening either side creates a gap.
+        const expectedRoomIds = [...new Set(originalCovering.map(e => e.roomId))];
+        const activeRoomIds = [...new Set(covering.map(e => e.roomId))];
+        if (expectedRoomIds.length > 1 &&
+            expectedRoomIds.some(id => !activeRoomIds.includes(id))) continue;
 
         const roomIds = [...new Set(covering.map(e => e.roomId))];
         const isInternal = roomIds.length > 1;
-        let thicknessIn = isInternal ? internalThicknessIn : externalThicknessIn;
-        if (isInternal) {
+        const thicknessOverride = covering.find(e => e.thicknessOverrideIn !== null)?.thicknessOverrideIn;
+        let thicknessIn = thicknessOverride ?? (isInternal ? internalThicknessIn : externalThicknessIn);
+        if (isInternal && thicknessOverride === undefined) {
           const special = specialWalls.find(w =>
             w.between && w.between.length === 2 &&
             w.between.every(id => roomIds.includes(id))
