@@ -3,18 +3,115 @@ window.RoomManager = {
   rooms: [],
   editingId: null,
 
+  parseDimensionInches(value) {
+    const text = String(value ?? "").trim();
+
+    // Accept formats such as 13'3", 13 ft 3 in, or 13'.
+    const feetMatch = text.match(
+      /^(\\d+(?:\\.\\d+)?)\\s*(?:'|ft|feet)\\s*(?:(\\d+(?:\\.\\d+)?)\\s*(?:"|in|inch|inches)?)?$/i
+    );
+
+    if (feetMatch) {
+      const inches = Number(feetMatch[1]) * 12 +
+        Number(feetMatch[2] || 0);
+      return inches > 0 ? inches : null;
+    }
+
+    // A plain number is treated as inches.
+    const inchesMatch = text.match(
+      /^(\\d+(?:\\.\\d+)?)\\s*(?:"|in|inch|inches)?$/i
+    );
+
+    if (inchesMatch) {
+      const inches = Number(inchesMatch[1]);
+      return inches > 0 ? inches : null;
+    }
+
+    return null;
+  },
+
+  syncLayout() {
+    if (!window.HomeModel) return;
+
+    const layout = window.HomeModel.layout || [];
+
+    // Remove footprints for deleted rooms.
+    window.HomeModel.layout = layout.filter(slot =>
+      this.rooms.some(room => room.id === slot.id)
+    );
+
+    this.rooms.forEach(room => {
+      const existing = window.HomeModel.layout.find(
+        slot => slot.id === room.id
+      );
+
+      const lengthIn =
+        this.parseDimensionInches(room.length) ??
+        existing?.widthIn ??
+        room.widthIn;
+
+      const widthIn =
+        this.parseDimensionInches(room.width) ??
+        existing?.depthIn ??
+        room.depthIn;
+
+      if (!lengthIn || !widthIn) return;
+
+      if (existing) {
+        // Length runs east-west; width runs north-south.
+        existing.widthIn = lengthIn;
+        existing.depthIn = widthIn;
+      } else {
+        // New rooms are provisionally placed to the east of the plan.
+        const currentLayout = window.HomeModel.layout;
+        const maxX = currentLayout.length
+          ? Math.max(...currentLayout.map(slot => slot.xIn + slot.widthIn))
+          : 0;
+        const minY = currentLayout.length
+          ? Math.min(...currentLayout.map(slot => slot.yIn))
+          : 0;
+
+        currentLayout.push({
+          id: room.id,
+          xIn: maxX + 24,
+          yIn: minY,
+          widthIn: lengthIn,
+          depthIn: widthIn,
+          placementStatus: "new-room-provisional"
+        });
+      }
+    });
+  },
+
   async initialize() {
     this.rooms = await loadRooms();
+    this.syncLayout();
     this.render();
   },
 
   add(data) {
+    if (
+      !this.parseDimensionInches(data.length) ||
+      !this.parseDimensionInches(data.width)
+    ) {
+      alert("Please enter valid room dimensions, e.g. 13'3\" and 9'6\".");
+      return;
+    }
+
     const id = Math.max(0, ...this.rooms.map(r => r.id)) + 1;
     this.rooms.push({ id, ...data });
     this.persist();
   },
 
   update(id, data) {
+    if (
+      !this.parseDimensionInches(data.length) ||
+      !this.parseDimensionInches(data.width)
+    ) {
+      alert("Please enter valid room dimensions, e.g. 13'3\" and 9'6\".");
+      return;
+    }
+
     this.rooms = this.rooms.map(room =>
       room.id === id ? { ...room, ...data } : room
     );
@@ -27,6 +124,8 @@ window.RoomManager = {
   },
 
   persist() {
+    this.syncLayout();
+
     if (saveRooms(this.rooms)) {
       this.render();
       if (window.FloorPlan) FloorPlan.render();
