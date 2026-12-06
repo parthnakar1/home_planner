@@ -166,18 +166,14 @@ window.HomeGeometry = {
           else if (Number.isFinite(opening.startIn)) cuts.push([opening.startIn, opening.startIn + opening.widthIn]);
         });
 
-        const door = (openings.doors || []).find(d =>
-          d.id === "lower-washroom-door" &&
-          roomIds.includes(3) && roomIds.includes(4) &&
-          d.roomId === 3
-        );
-        if (door) {
-          const cornerGap = door.cornerGapIn
-            ? (Number(door.cornerGapIn.min) + Number(door.cornerGapIn.max)) / 2
-            : 1.5;
-          cuts.push([Math.min(activeEnd, activeStart + cornerGap),
-            Math.min(activeEnd, activeStart + cornerGap + door.widthIn)]);
-        }
+        [ ...(openings.doors || []), ...(openings.windows || []) ].forEach(opening => {
+          const edge = opening.roomId === a.roomId && opening.wall === a.side ? a :
+            opening.roomId === b.roomId && opening.wall === b.side ? b : null;
+          if (!edge) return;
+          const from = edge.startIn + Number(opening.offsetIn);
+          const to = from + Number(opening.widthIn);
+          cuts.push([Math.max(activeStart, from), Math.min(activeEnd, to)]);
+        });
 
         const points = [...new Set([activeStart, activeEnd,
           ...cuts.flatMap(c => [Math.max(activeStart, c[0]), Math.min(activeEnd, c[1])])
@@ -209,7 +205,26 @@ window.HomeGeometry = {
       });
       if (cursor < edge.activeEnd - eps) remaining.push([cursor, edge.activeEnd]);
 
+      const openingCuts = [ ...(openings.doors || []), ...(openings.windows || []) ]
+        .filter(opening => opening.roomId === edge.roomId && opening.wall === edge.side)
+        .map(opening => [edge.startIn + Number(opening.offsetIn),
+          edge.startIn + Number(opening.offsetIn) + Number(opening.widthIn)]);
+      const visibleRanges = [];
       remaining.forEach(range => {
+        let pieces = [range];
+        openingCuts.forEach(cut => {
+          pieces = pieces.flatMap(piece => {
+            const left = Math.max(piece[0], cut[0]), right = Math.min(piece[1], cut[1]);
+            if (right <= left + eps) return [piece];
+            const result = [];
+            if (left > piece[0] + eps) result.push([piece[0], left]);
+            if (right < piece[1] - eps) result.push([right, piece[1]]);
+            return result;
+          });
+        });
+        visibleRanges.push(...pieces);
+      });
+      visibleRanges.forEach(range => {
         if (edge.orientation === "horizontal") {
           segments.push({
             id: "external-" + edge.roomId + "-" + edge.side + "-" + range[0],
