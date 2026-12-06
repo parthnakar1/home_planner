@@ -3,12 +3,11 @@ document.addEventListener("DOMContentLoaded", async () => {
   const modal = document.getElementById("roomModal");
   const form = document.getElementById("roomForm");
 
-  // Load rooms before rendering the blueprint.
+  // Load room data first.
   await RoomManager.initialize();
 
-  if (window.FloorPlan) {
-    FloorPlan.render();
-  }
+  // Render blueprint after room data is ready.
+  FloorPlan.render();
 
   function closeModal() {
     modal.classList.remove("open");
@@ -21,7 +20,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (room) {
       RoomManager.editingId = room.id;
-
       document.getElementById("modalTitle").textContent = "Edit room";
       document.getElementById("roomId").value = room.id;
       document.getElementById("roomName").value = room.name;
@@ -53,7 +51,6 @@ document.addEventListener("DOMContentLoaded", async () => {
 
   document.getElementById("roomList")
     .addEventListener("click", event => {
-
       const editId = event.target.dataset.edit;
       const deleteId = event.target.dataset.delete;
 
@@ -61,7 +58,6 @@ document.addEventListener("DOMContentLoaded", async () => {
         const room = RoomManager.rooms.find(
           r => r.id === Number(editId)
         );
-
         if (room) openModal(room);
       }
 
