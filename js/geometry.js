@@ -150,7 +150,9 @@ window.HomeGeometry = {
         });
 
         const door = (openings.doors || []).find(d =>
-          d.id === "lower-washroom-door" && roomIds.includes(d.roomId)
+          d.id === "lower-washroom-door" &&
+          roomIds.includes(3) && roomIds.includes(4) &&
+          d.roomId === 3
         );
         if (door) {
           const cornerGap = door.cornerGapIn
