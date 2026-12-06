@@ -151,6 +151,33 @@
           <p class="field-help">X and Y locate the southwest corner of this room’s usable footprint.</p>
         </fieldset>
 
+        <fieldset class="room-wall-fields" id="roomWallFields">
+          <legend>Individual room walls</legend>
+          <p class="field-help">Set the solid wall length and its offset from the start of that side. A shorter length leaves an open gap; no door or window is created. Leave thickness blank to use the normal wall setting.</p>
+          <div class="wall-edit-grid">
+            <div class="wall-edit-card"><strong>North wall</strong><small>Offset from west corner</small>
+              <label for="wallNorthLength">Solid length (in)</label><input id="wallNorthLength" type="number" min="0" step="0.1" placeholder="Full side">
+              <label for="wallNorthOffset">Start offset (in)</label><input id="wallNorthOffset" type="number" min="0" step="0.1" value="0">
+              <label for="wallNorthThickness">Thickness (in)</label><input id="wallNorthThickness" type="number" min="1" max="36" step="0.5" placeholder="Default">
+            </div>
+            <div class="wall-edit-card"><strong>South wall</strong><small>Offset from west corner</small>
+              <label for="wallSouthLength">Solid length (in)</label><input id="wallSouthLength" type="number" min="0" step="0.1" placeholder="Full side">
+              <label for="wallSouthOffset">Start offset (in)</label><input id="wallSouthOffset" type="number" min="0" step="0.1" value="0">
+              <label for="wallSouthThickness">Thickness (in)</label><input id="wallSouthThickness" type="number" min="1" max="36" step="0.5" placeholder="Default">
+            </div>
+            <div class="wall-edit-card"><strong>East wall</strong><small>Offset from south corner</small>
+              <label for="wallEastLength">Solid length (in)</label><input id="wallEastLength" type="number" min="0" step="0.1" placeholder="Full side">
+              <label for="wallEastOffset">Start offset (in)</label><input id="wallEastOffset" type="number" min="0" step="0.1" value="0">
+              <label for="wallEastThickness">Thickness (in)</label><input id="wallEastThickness" type="number" min="1" max="36" step="0.5" placeholder="Default">
+            </div>
+            <div class="wall-edit-card"><strong>West wall</strong><small>Offset from south corner</small>
+              <label for="wallWestLength">Solid length (in)</label><input id="wallWestLength" type="number" min="0" step="0.1" placeholder="Full side">
+              <label for="wallWestOffset">Start offset (in)</label><input id="wallWestOffset" type="number" min="0" step="0.1" value="0">
+              <label for="wallWestThickness">Thickness (in)</label><input id="wallWestThickness" type="number" min="1" max="36" step="0.5" placeholder="Default">
+            </div>
+          </div>
+        </fieldset>
+
         <label for="roomHeight">Ceiling height (optional)</label>
         <input id="roomHeight" placeholder="10 ft">
 
