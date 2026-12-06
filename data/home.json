@@ -4,47 +4,47 @@
   "version": 2,
   "units": "inches",
   "orientation": {
-  "north": "top",
-  "east": "right",
-  "south": "bottom",
-  "west": "left"
-},
-"coordinateSystem": {
-  "units": "inches",
-  "origin": "southwest-living-room",
-  "xAxis": "east-positive",
-  "yAxis": "north-positive",
-  "zAxis": "up-positive",
-  "roomPositionReference": "southwest-corner-of-usable-footprint"
-},
-"dimensionType": "internal-usable-space",
-"geometryModel": {
-  "roomFootprints": {
-    "reference": "inside-faces",
-    "dimensions": "internal-usable",
-    "shape": "rectangular-until-detailed-boundaries-are-recorded"
+    "north": "top",
+    "east": "right",
+    "south": "bottom",
+    "west": "left"
   },
-  "internalWalls": {
-    "placement": "between-adjoining-usable-footprints",
-    "thicknessIncludedInRoomDimensions": false
+  "coordinateSystem": {
+    "units": "inches",
+    "origin": "southwest-living-room",
+    "xAxis": "east-positive",
+    "yAxis": "north-positive",
+    "zAxis": "up-positive",
+    "roomPositionReference": "southwest-corner-of-usable-footprint"
   },
-  "externalWalls": {
-    "placement": "outside-usable-footprints"
+  "dimensionType": "internal-usable-space",
+  "geometryModel": {
+    "roomFootprints": {
+      "reference": "inside-faces",
+      "dimensions": "internal-usable",
+      "shape": "rectangular-until-detailed-boundaries-are-recorded"
+    },
+    "internalWalls": {
+      "placement": "between-adjoining-usable-footprints",
+      "thicknessIncludedInRoomDimensions": false
+    },
+    "externalWalls": {
+      "placement": "outside-usable-footprints"
+    },
+    "openings": {
+      "wallAbsentAtOpening": true,
+      "wallThicknessAtOpening": 0
+    },
+    "features": {
+      "recesses": "independent-wall-geometry",
+      "pillars": "independent-structural-geometry"
+    },
+    "coordinatePolicy": {
+      "roomCoordinates": "derived-from-layout-constraints",
+      "roomDimensions": "source-of-truth",
+      "existingCoordinates": "provisional"
+    }
   },
-  "openings": {
-    "wallAbsentAtOpening": true,
-    "wallThicknessAtOpening": 0
-  },
-  "features": {
-    "recesses": "independent-wall-geometry",
-    "pillars": "independent-structural-geometry"
-  },
-  "coordinatePolicy": {
-    "roomCoordinates": "derived-from-layout-constraints",
-    "roomDimensions": "source-of-truth",
-    "existingCoordinates": "provisional"
-  }
-},
   "ceilingHeightIn": 120,
   "wallDefaults": {
     "externalThicknessIn": 9,
@@ -52,11 +52,14 @@
     "profile": "flat-uniform",
     "status": "default-estimate"
   },
-    "wallModelStatus": "partially-defined",
+  "wallModelStatus": "partially-defined",
   "wallSegments": [
     {
       "id": "kitchen-living-solid-wall",
-      "between": [5, 6],
+      "between": [
+        5,
+        6
+      ],
       "start": {
         "xIn": 35,
         "yIn": 136
@@ -79,45 +82,292 @@
   ],
   "layoutStatus": "provisional-room-placement",
   "layoutNotes": [
-    "Bedroom, passage, kitchen and living room share the same west/left alignment datum.",
-    "Upper washroom is the exception and is placed above the bedroom.",
-    "Lower washroom is to the east/right of the passage.",
-    "Room footprints use the confirmed internal usable dimensions. Coordinates are provisional until wall-by-wall measurements are recorded.",
-    "The original uploaded reference image contains an earlier arrangement and earlier dimensions; later user-confirmed dimensions and corrections take precedence."
+    "Bedroom, passage, kitchen and living room retain the west/left alignment datum where their confirmed open connections allow it.",
+    "Upper washroom is above the bedroom with a 4.5-inch shared-wall space between usable footprints.",
+    "Lower washroom is east of the passage, with a 4.5-inch shared-wall space between usable footprints.",
+    "Kitchen/living and the two confirmed lower-washroom shared walls have wall-thickness gaps between usable footprints.",
+    "Room dimensions are confirmed internal usable dimensions; wall thickness occupies common or exterior space and never reduces usable dimensions.",
+    "Living room remains fixed at the southwest origin (0, 0); other positions are derived from the current layout constraints."
   ],
   "rooms": [
-    { "id": 1, "name": "Bedroom", "type": "Bedroom", "length": "13'3\"", "width": "9'6\"", "height": "10 ft", "widthIn": 159, "depthIn": 114, "xIn": 0, "yIn": 0, "architecturalXin":0, "architecturalYin": 290, "placementStatus": "aligned-left-provisional", "notes": "West/left edge aligned with passage, kitchen and living room. Door to bedroom opens north; left/west hinge. East-facing sliding window." },
-    { "id": 2, "name": "Upper Washroom", "type": "Washroom", "length": "7'7\"", "width": "3'11\"", "height": "10 ft", "widthIn": 91, "depthIn": 47, "xIn": 34, "yIn": -47, "architecturalXin":34, "architecturalYin": 404, "placementStatus": "provisional-above-bedroom", "notes": "Above bedroom; not constrained to the common left alignment." },
-    { "id": 3, "name": "Lower Washroom", "type": "Washroom", "length": "6'9\"", "width": "3'11\"", "height": "10 ft", "widthIn": 81, "depthIn": 47, "xIn": 35, "yIn": 114, "architecturalXin":35, "architecturalYin": 237, "placementStatus": "right-of-passage-provisional", "notes": "To the right/east of passage. Shared wall geometry to be recorded." },
-    { "id": 4, "name": "Passage", "type": "Passage", "length": "2'11\"", "width": "4'11\"", "height": "10 ft", "widthIn": 35, "depthIn": 59, "xIn": 0, "yIn": 114, "architecturalXin":0, "architecturalYin": 231, "placementStatus": "aligned-left-provisional", "notes": "West/left edge aligned with bedroom, kitchen and living room." },
-    { "id": 5, "name": "Kitchen", "type": "Kitchen", "length": "13'3\"", "width": "7'11\"", "height": "10 ft", "widthIn": 159, "depthIn": 95, "xIn": 0, "yIn": 173, "architecturalXin":0, "architecturalYin": 136, "placementStatus": "aligned-left-provisional", "notes": "West/left edge aligned with bedroom, passage and living room. East-facing sliding window." },
-    { "id": 6, "name": "Living Room", "type": "Living Room", "length": "13'3\"", "width": "11'4\"", "height": "10 ft", "widthIn": 159, "depthIn": 136, "xIn": 0, "yIn": 268, "architecturalXin":0, "architecturalYin": 0, "placementStatus": "aligned-left-provisional", "notes": "West/left edge aligned with bedroom, passage and kitchen. Main entrance on south wall near west/left end. East-facing sliding window." }
+    {
+      "id": 1,
+      "name": "Bedroom",
+      "type": "Bedroom",
+      "length": "13'3\"",
+      "width": "9'6\"",
+      "height": "10 ft",
+      "widthIn": 159,
+      "depthIn": 114,
+      "xIn": 0,
+      "yIn": 294.5,
+      "architecturalXin": 0,
+      "architecturalYin": 294.5,
+      "placementStatus": "aligned-left-provisional",
+      "notes": "West/left edge aligned with passage, kitchen and living room. Door to bedroom opens north; left/west hinge. East-facing sliding window."
+    },
+    {
+      "id": 2,
+      "name": "Upper Washroom",
+      "type": "Washroom",
+      "length": "7'7\"",
+      "width": "3'11\"",
+      "height": "10 ft",
+      "widthIn": 91,
+      "depthIn": 47,
+      "xIn": 34,
+      "yIn": 413,
+      "architecturalXin": 34,
+      "architecturalYin": 413,
+      "placementStatus": "provisional-above-bedroom",
+      "notes": "Above bedroom; not constrained to the common left alignment."
+    },
+    {
+      "id": 3,
+      "name": "Lower Washroom",
+      "type": "Washroom",
+      "length": "6'9\"",
+      "width": "3'11\"",
+      "height": "10 ft",
+      "widthIn": 81,
+      "depthIn": 47,
+      "xIn": 39.5,
+      "yIn": 241.5,
+      "architecturalXin": 39.5,
+      "architecturalYin": 241.5,
+      "placementStatus": "right-of-passage-provisional",
+      "notes": "To the right/east of passage. Shared wall geometry to be recorded."
+    },
+    {
+      "id": 4,
+      "name": "Passage",
+      "type": "Passage",
+      "length": "2'11\"",
+      "width": "4'11\"",
+      "height": "10 ft",
+      "widthIn": 35,
+      "depthIn": 59,
+      "xIn": 0,
+      "yIn": 235.5,
+      "architecturalXin": 0,
+      "architecturalYin": 235.5,
+      "placementStatus": "aligned-left-provisional",
+      "notes": "West/left edge aligned with bedroom, kitchen and living room."
+    },
+    {
+      "id": 5,
+      "name": "Kitchen",
+      "type": "Kitchen",
+      "length": "13'3\"",
+      "width": "7'11\"",
+      "height": "10 ft",
+      "widthIn": 159,
+      "depthIn": 95,
+      "xIn": 0,
+      "yIn": 140.5,
+      "architecturalXin": 0,
+      "architecturalYin": 140.5,
+      "placementStatus": "aligned-left-provisional",
+      "notes": "West/left edge aligned with bedroom, passage and living room. East-facing sliding window."
+    },
+    {
+      "id": 6,
+      "name": "Living Room",
+      "type": "Living Room",
+      "length": "13'3\"",
+      "width": "11'4\"",
+      "height": "10 ft",
+      "widthIn": 159,
+      "depthIn": 136,
+      "xIn": 0,
+      "yIn": 0,
+      "architecturalXin": 0,
+      "architecturalYin": 0,
+      "placementStatus": "aligned-left-provisional",
+      "notes": "West/left edge aligned with bedroom, passage and kitchen. Main entrance on south wall near west/left end. East-facing sliding window."
+    }
   ],
   "openings": {
     "doors": [
-      { "id": "main-entry", "roomId": 6, "kind": "door", "widthIn": 33, "swing": "inward", "hinge": "west-left", "material": "wood", "leafThicknessIn": 2, "positionStatus": "approximate" },
-      { "id": "bedroom-door", "roomId": 1, "kind": "door", "widthIn": 33, "swing": "north", "hinge": "west-left", "positionStatus": "not-yet-dimensioned" },
-      { "id": "upper-washroom-door", "roomId": 2, "kind": "door", "widthIn": 24, "swing": "north-inward", "hinge": "left", "positionStatus": "approximately-centred" },
-      { "id": "lower-washroom-door", "roomId": 3, "kind": "door", "widthIn": 24, "swing": "east-inward", "hinge": "right", "cornerGapIn": { "min": 1, "max": 2 }, "positionStatus": "right-end-approximate" }
+      {
+        "id": "main-entry",
+        "roomId": 6,
+        "kind": "door",
+        "widthIn": 33,
+        "swing": "inward",
+        "hinge": "west-left",
+        "material": "wood",
+        "leafThicknessIn": 2,
+        "positionStatus": "approximate"
+      },
+      {
+        "id": "bedroom-door",
+        "roomId": 1,
+        "kind": "door",
+        "widthIn": 33,
+        "swing": "north",
+        "hinge": "west-left",
+        "positionStatus": "not-yet-dimensioned"
+      },
+      {
+        "id": "upper-washroom-door",
+        "roomId": 2,
+        "kind": "door",
+        "widthIn": 24,
+        "swing": "north-inward",
+        "hinge": "left",
+        "positionStatus": "approximately-centred"
+      },
+      {
+        "id": "lower-washroom-door",
+        "roomId": 3,
+        "kind": "door",
+        "widthIn": 24,
+        "swing": "east-inward",
+        "hinge": "right",
+        "cornerGapIn": {
+          "min": 1,
+          "max": 2
+        },
+        "positionStatus": "right-end-approximate"
+      }
     ],
     "openConnections": [
-      { "id": "kitchen-living-opening", "between": [5, 6], "widthIn": 35, "heightIn": 84, "position": "west-end", "door": false, "floorStep": false, "status": "confirmed-approximate-height" }
+      {
+        "id": "kitchen-living-opening",
+        "between": [
+          5,
+          6
+        ],
+        "widthIn": 35,
+        "heightIn": 84,
+        "position": "west-end",
+        "door": false,
+        "floorStep": false,
+        "status": "confirmed-approximate-height"
+      },
+      {
+        "id": "passage-bedroom-open-boundary",
+        "between": [
+          4,
+          1
+        ],
+        "kind": "open-boundary",
+        "fullyOpen": true,
+        "status": "confirmed-open-connection"
+      },
+      {
+        "id": "passage-kitchen-open-boundary",
+        "between": [
+          4,
+          5
+        ],
+        "kind": "open-boundary",
+        "fullyOpen": true,
+        "status": "confirmed-open-connection"
+      }
     ],
     "windows": [
-      { "id": "bedroom-window", "roomId": 1, "wall": "east", "leftMarginIn": 16, "rightMarginIn": 21, "sillHeightIn": 18, "heightIn": 78, "type": "sliding", "frame": "aluminium", "frameColour": "white", "glass": "clear", "status": "approximate" },
-      { "id": "living-window", "roomId": 6, "wall": "east", "leftMarginIn": 18, "rightMarginIn": 18, "sillHeightIn": 18, "heightIn": 78, "type": "sliding", "frame": "aluminium", "frameColour": "white", "glass": "clear", "status": "approximate" },
-      { "id": "kitchen-window", "roomId": 5, "wall": "east", "leftMarginIn": 24, "rightMarginIn": 24, "sillHeightIn": 24, "heightIn": 78, "type": "sliding", "frame": "aluminium", "frameColour": "white", "glass": "clear", "status": "approximate" }
+      {
+        "id": "bedroom-window",
+        "roomId": 1,
+        "wall": "east",
+        "leftMarginIn": 16,
+        "rightMarginIn": 21,
+        "sillHeightIn": 18,
+        "heightIn": 78,
+        "type": "sliding",
+        "frame": "aluminium",
+        "frameColour": "white",
+        "glass": "clear",
+        "status": "approximate"
+      },
+      {
+        "id": "living-window",
+        "roomId": 6,
+        "wall": "east",
+        "leftMarginIn": 18,
+        "rightMarginIn": 18,
+        "sillHeightIn": 18,
+        "heightIn": 78,
+        "type": "sliding",
+        "frame": "aluminium",
+        "frameColour": "white",
+        "glass": "clear",
+        "status": "approximate"
+      },
+      {
+        "id": "kitchen-window",
+        "roomId": 5,
+        "wall": "east",
+        "leftMarginIn": 24,
+        "rightMarginIn": 24,
+        "sillHeightIn": 24,
+        "heightIn": 78,
+        "type": "sliding",
+        "frame": "aluminium",
+        "frameColour": "white",
+        "glass": "clear",
+        "status": "approximate"
+      }
     ]
   },
   "specialWalls": [
-    { "id": "kitchen-living-boundary", "between": [5, 6], "openingIn": 35, "solidWallIn": 124, "totalIn": 159, "openingAt": "west", "openingHeightIn": 84, "recess": { "exists": true, "dimensionsStatus": "pending" }, "status": "length-confirmed-recess-pending" },
-    { "id": "kitchen-lower-washroom-boundary", "between": [5, 3], "thicknessIn": 6,"wallType": "internal","extent": "full-shared-boundary","recesses": {"supported": true,"dimensionsStatus": "pending"},"positionStatus": "to-be-derived","status": "thickness-and-extent-confirmed"},
-    { "id": "lower-washroom-bedroom-boundary","between": [3, 1],"thicknessIn": 6, "wallType": "internal","extent": "full-shared-boundary","recesses": {"supported": true,"dimensionsStatus": "pending"},"positionStatus": "to-be-derived","status": "thickness-and-extent-confirmed"}
+    {
+      "id": "kitchen-living-boundary",
+      "between": [
+        5,
+        6
+      ],
+      "openingIn": 35,
+      "solidWallIn": 124,
+      "totalIn": 159,
+      "openingAt": "west",
+      "openingHeightIn": 84,
+      "recess": {
+        "exists": true,
+        "dimensionsStatus": "pending"
+      },
+      "status": "length-confirmed-recess-pending"
+    },
+    {
+      "id": "kitchen-lower-washroom-boundary",
+      "between": [
+        5,
+        3
+      ],
+      "thicknessIn": 6,
+      "wallType": "internal",
+      "extent": "full-shared-boundary",
+      "recesses": {
+        "supported": true,
+        "dimensionsStatus": "pending"
+      },
+      "positionStatus": "to-be-derived",
+      "status": "thickness-and-extent-confirmed"
+    },
+    {
+      "id": "lower-washroom-bedroom-boundary",
+      "between": [
+        3,
+        1
+      ],
+      "thicknessIn": 6,
+      "wallType": "internal",
+      "extent": "full-shared-boundary",
+      "recesses": {
+        "supported": true,
+        "dimensionsStatus": "pending"
+      },
+      "positionStatus": "to-be-derived",
+      "status": "thickness-and-extent-confirmed"
+    }
   ],
   "floor": {
     "commonLevelIn": 0,
     "washroomLevelIn": 0,
     "washroomThresholdHeightIn": 1,
     "sameMaterialExceptWashrooms": true
-  }
+  },
+  "layoutGeometryVersion": 2
 }
