@@ -226,6 +226,12 @@ document.addEventListener("DOMContentLoaded", async () => {
     } else {
       item.sillHeightIn = openingSill.value === "" ? 0 : Number(openingSill.value);
       item.type = openingWindowType.value.trim() || undefined;
+      const clearanceField = document.getElementById("openingClearance");
+      item.clearanceIn = clearanceField.value === "" ? 12 : Number(clearanceField.value);
+      if (!Number.isFinite(item.clearanceIn) || item.clearanceIn < 0) {
+        openingStatus.textContent = "Window furniture clearance must be zero or greater.";
+        return;
+      }
       const roomHeightIn = RoomManager.parseDimensionInches(room.height) ?? 120;
       if (!Number.isFinite(item.sillHeightIn) || item.sillHeightIn < 0 ||
           item.sillHeightIn + heightIn > roomHeightIn + 0.001) {
@@ -269,6 +275,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       } else {
         openingSill.value = item.sillHeightIn ?? "";
         openingWindowType.value = item.type || "";
+        document.getElementById("openingClearance").value = item.clearanceIn ?? 12;
       }
       document.getElementById("saveOpeningBtn").textContent = "Save changes";
       document.getElementById("cancelOpeningEdit").hidden = false;
