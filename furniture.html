@@ -10,6 +10,7 @@
   <script src="js/rooms.js" defer></script>
   <script src="js/geometry.js" defer></script>
   <script src="js/furniture_editor.js" defer></script>
+  <script type="module" src="js/interior_3d.js"></script>
 </head>
 <body>
   <header class="header">
@@ -86,8 +87,8 @@
         <div class="interior-fov-control"><label for="interiorFov">Viewing angle: <output id="interiorFovValue">110°</output></label><input id="interiorFov" type="range" min="80" max="130" step="1" value="110"></div>
         <div class="interior-camera-position" id="interiorCameraPosition">Camera position: not set</div>
       </div>
-      <div class="interior-view-canvas-wrap"><canvas id="interiorPerspectiveCanvas" width="1200" height="520" aria-label="Stationary perspective view from inside the selected room"></canvas></div>
-      <p class="field-help">This is a fixed viewpoint, not a walkthrough. Furniture is shown using its floor position, dimensions and bottom elevation.</p>
+      <div class="interior-view-canvas-wrap"><canvas id="interiorPerspectiveCanvas" width="1200" height="520" aria-hidden="true"></canvas><div id="interior3dViewport" role="img" aria-label="Interactive 3D interior view of the selected room"><div class="interior-3d-loading">Preparing 3D room…</div></div></div>
+      <p class="field-help">Fixed camera position with adjustable viewing direction. The 3D scene uses the room geometry and furniture dimensions saved in the planner.</p>
       <p id="interiorViewStatus" class="muted-label" role="status" aria-live="polite"></p>
     </section>
   </main>
