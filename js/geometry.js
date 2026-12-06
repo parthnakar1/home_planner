@@ -195,7 +195,7 @@ window.HomeGeometry = {
         const isInternal = roomIds.length > 1;
         const thicknessOverride = covering.find(e => e.thicknessOverrideIn !== null)?.thicknessOverrideIn;
         let thicknessIn = thicknessOverride ?? (isInternal ? internalThicknessIn : externalThicknessIn);
-        if (isInternal && thicknessOverride === undefined) {
+        if (isInternal && thicknessOverride == null) {
           const special = specialWalls.find(w =>
             w.between && w.between.length === 2 &&
             w.between.every(id => roomIds.includes(id))
