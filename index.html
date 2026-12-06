@@ -65,13 +65,28 @@
 
     <div class="blueprint-legend">
       <span><i class="legend-room"></i> Usable room footprint</span>
-      <span><i class="legend-door"></i> Continuous west alignment datum</span>
+      <span><i class="legend-door"></i> Wall</span>
     </div>
   </div>
 
   <div class="selected-room-panel" id="selectedRoomInfo">
     Select a room on the blueprint to see its details.
   </div>
+
+  <section class="wall-settings" aria-labelledby="wallSettingsTitle">
+    <div>
+      <h3 id="wallSettingsTitle">Wall settings</h3>
+      <p>Set the default thickness for newly generated walls. Confirmed special walls keep their own thickness.</p>
+    </div>
+    <form id="wallSettingsForm" class="wall-settings-form">
+      <label for="externalWallThickness">External wall <span>(inches)</span></label>
+      <input id="externalWallThickness" type="number" min="1" max="36" step="0.5" required>
+      <label for="internalWallThickness">Internal wall <span>(inches)</span></label>
+      <input id="internalWallThickness" type="number" min="1" max="24" step="0.5" required>
+      <button class="button primary" type="submit">Save wall settings</button>
+      <p id="wallSettingsStatus" role="status" aria-live="polite"></p>
+    </form>
+  </section>
 </section>
 
 
