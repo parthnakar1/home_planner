@@ -401,6 +401,7 @@ footer {
 .plan-label { font-size: 12px; font-weight: 700; fill: #26372c; pointer-events: none; }
 .plan-dimension { font-size: 10px; fill: #667268; pointer-events: none; }
 .plan-direction { font-size: 10px; fill: #778078; }
-.plan-room { cursor: pointer; outline: none; }
+.plan-room { cursor: grab; outline: none; touch-action: none; }
+.plan-room:active { cursor: grabbing; }
 .plan-room:focus rect { stroke: #b05c35; stroke-width: 4; }
 .plan-room.selected rect { stroke: #426c4b; }
