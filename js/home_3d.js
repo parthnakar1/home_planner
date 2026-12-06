@@ -1,8 +1,27 @@
 window.Home3D = {
+  mode: "isometric",
+  controlsReady: false,
+  setMode(mode) {
+    this.mode = mode === "walk" ? "walk" : "isometric";
+    this.render();
+  },
+  bindControls() {
+    if (this.controlsReady) return;
+    const iso = document.getElementById("home3dIsometric");
+    const walk = document.getElementById("home3dWalk");
+    if (iso) iso.addEventListener("click", () => this.setMode("isometric"));
+    if (walk) walk.addEventListener("click", () => this.setMode("walk"));
+    this.controlsReady = true;
+  },
   render() {
     const host = document.getElementById("home3dCanvas");
     if (!host || !window.HomeModel || !window.RoomManager) return;
+    this.bindControls();
     const model = HomeModel;
+    if (this.mode === "walk") {
+      if (window.HomeWalkthrough) HomeWalkthrough.render(host, model);
+      return;
+    }
     const rooms = RoomManager.rooms || [];
     const layout = model.layout || [];
     if (!layout.length) {
@@ -28,7 +47,7 @@ window.Home3D = {
     const cos = Math.sqrt(3) / 2, sin = 0.5, zFactor = 0.92;
     const projectRaw = (x, y, z) => ({
       x: (x - y) * cos,
-      y: (x + y) * sin - z * zFactor
+      y: -(x + y) * sin - z * zFactor
     });
 
     function wallLocation(item, slot) {
