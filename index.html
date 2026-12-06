@@ -142,6 +142,15 @@
           </div>
         </div>
 
+        <fieldset class="coordinate-fields" id="roomCoordinateFields">
+          <legend>Room position from plan bottom-left (inches)</legend>
+          <div class="form-row">
+            <div><label for="roomX">X (east)</label><input id="roomX" type="number" step="0.1" min="0" placeholder="0"></div>
+            <div><label for="roomY">Y (north)</label><input id="roomY" type="number" step="0.1" min="0" placeholder="0"></div>
+          </div>
+          <p class="field-help">X and Y locate the southwest corner of this room’s usable footprint.</p>
+        </fieldset>
+
         <label for="roomHeight">Ceiling height (optional)</label>
         <input id="roomHeight" placeholder="10 ft">
 
