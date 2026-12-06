@@ -82,12 +82,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       const slot = HomeModel.layout.find(item => item.id === room.id);
       document.getElementById("roomX").value = slot?.xIn ?? 0;
       document.getElementById("roomY").value = slot?.yIn ?? 0;
+      document.getElementById("roomX").disabled = room.id === 6;
+      document.getElementById("roomY").disabled = room.id === 6;
       populateWallEditor(room);
     } else {
       RoomManager.editingId = null;
       document.getElementById("modalTitle").textContent = "Add a room";
       document.getElementById("roomX").value = "";
       document.getElementById("roomY").value = "";
+      document.getElementById("roomX").disabled = false;
+      document.getElementById("roomY").disabled = false;
       populateWallEditor();
     }
 
@@ -139,8 +143,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       width: document.getElementById("roomWidth").value.trim(),
       height: document.getElementById("roomHeight").value.trim(),
       notes: document.getElementById("roomNotes").value.trim(),
-      layoutXIn: document.getElementById("roomX").value === "" ? undefined : Number(document.getElementById("roomX").value),
-      layoutYIn: document.getElementById("roomY").value === "" ? undefined : Number(document.getElementById("roomY").value),
+      layoutXIn: RoomManager.editingId === 6 ? 0 :
+        (document.getElementById("roomX").value === "" ? undefined : Number(document.getElementById("roomX").value)),
+      layoutYIn: RoomManager.editingId === 6 ? 0 :
+        (document.getElementById("roomY").value === "" ? undefined : Number(document.getElementById("roomY").value)),
       wallEdits: {}
     };
 
