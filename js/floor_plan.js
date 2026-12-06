@@ -10,7 +10,9 @@ window.FloorPlan = {
     const rooms = RoomManager.rooms;
     const model = window.HomeModel || {};
     const layout = model.layout || [];
-    const wallSegments = model.wallSegments || [];
+    const wallSegments = window.HomeGeometry
+      ? HomeGeometry.generateWallSegments(layout, model)
+      : (model.wallSegments || []);
     if (!layout.length) {
       host.innerHTML = '<p class="plan-empty">Plan layout is not available.</p>';
       return;
@@ -49,9 +51,9 @@ window.FloorPlan = {
     }).join("");
     const wallShapes = wallSegments.map(wall => {
       const x1 = ox + wall.start.xIn * s;
-      const y1 = oy + (maxY - wall.start.yIn) * s;
+      const y1 = oy + (wall.coordinateSystem === "layout" ? wall.start.yIn : maxY - wall.start.yIn) * s;
       const x2 = ox + wall.end.xIn * s;
-      const y2 = oy + (maxY - wall.end.yIn) * s;
+      const y2 = oy + (wall.coordinateSystem === "layout" ? wall.end.yIn : maxY - wall.end.yIn) * s;
 
       return `
       <line
