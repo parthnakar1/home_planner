@@ -607,3 +607,9 @@ footer {
 .interior-view-status { min-height:16px; }
 .furniture-camera-marker circle { fill:#315f9b; stroke:#fff; stroke-width:1.5; }
 .furniture-camera-marker line { stroke:#315f9b; stroke-width:2.5; stroke-linecap:round; }
+
+.interior-fov-control { min-width:220px !important; }
+.interior-fov-control input { display:block; padding:0; accent-color:var(--green); }
+.interior-view-controls output { font-weight:700; color:var(--green); }
+.interior-view-canvas-wrap { background:#e8eef0; }
+#interiorPerspectiveCanvas { aspect-ratio: 1200 / 520; }
