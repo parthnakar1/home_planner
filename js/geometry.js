@@ -95,6 +95,121 @@ window.HomeGeometry = {
         return adjacencies;
   },
 
+
+  generateWallSegments(layout, model = {}) {
+    const defaults = model.wallDefaults || {};
+    const externalThicknessIn = defaults.externalThicknessIn || 9;
+    const internalThicknessIn = defaults.internalThicknessIn || 4.5;
+    const specialWalls = model.specialWalls || [];
+    const openings = model.openings || {};
+    const eps = this.tolerance;
+
+    // Represent each usable footprint edge in the same plan-coordinate space.
+    const edges = [];
+    layout.forEach(room => {
+      const x1 = room.xIn, x2 = room.xIn + room.widthIn;
+      const y1 = room.yIn, y2 = room.yIn + room.depthIn;
+      edges.push(
+        { roomId: room.id, orientation: "horizontal", coordinateIn: y1, startIn: x1, endIn: x2, side: "north" },
+        { roomId: room.id, orientation: "horizontal", coordinateIn: y2, startIn: x1, endIn: x2, side: "south" },
+        { roomId: room.id, orientation: "vertical", coordinateIn: x1, startIn: y1, endIn: y2, side: "west" },
+        { roomId: room.id, orientation: "vertical", coordinateIn: x2, startIn: y1, endIn: y2, side: "east" }
+      );
+    });
+
+    const groups = new Map();
+    edges.forEach(edge => {
+      const key = edge.orientation + ":" + edge.coordinateIn.toFixed(3);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(edge);
+    });
+
+    // Openings are measured along their host wall; they leave a real gap.
+    const gaps = [];
+    (openings.openConnections || []).forEach(opening => {
+      if (opening.id !== "kitchen-living-opening") return;
+      const [a, b] = opening.between || [];
+      const pair = layout.filter(r => r.id === a || r.id === b);
+      if (pair.length !== 2) return;
+      const kitchen = pair.find(r => r.id === 5);
+      const living = pair.find(r => r.id === 6);
+      if (!kitchen || !living) return;
+      const y = Math.abs(kitchen.yIn + kitchen.depthIn - living.yIn) <= eps
+        ? (kitchen.yIn + kitchen.depthIn + living.yIn) / 2
+        : (living.yIn + living.depthIn + kitchen.yIn) / 2;
+      gaps.push({ orientation: "horizontal", coordinateIn: y,
+        startIn: Math.min(kitchen.xIn, living.xIn),
+        endIn: Math.min(kitchen.xIn, living.xIn) + opening.widthIn,
+        roomIds: [a, b] });
+    });
+
+    // Lower washroom door is on the west shared edge, near its south end.
+    const washroom = layout.find(r => r.id === 3);
+    const passage = layout.find(r => r.id === 4);
+    if (washroom && passage) {
+      const sharedStart = Math.max(washroom.yIn, passage.yIn);
+      const sharedEnd = Math.min(washroom.yIn + washroom.depthIn, passage.yIn + passage.depthIn);
+      if (sharedEnd > sharedStart) {
+        const gap = 1.5, doorWidth = 24;
+        gaps.push({ orientation: "vertical", coordinateIn: washroom.xIn,
+          startIn: sharedEnd - gap - doorWidth, endIn: sharedEnd,
+          roomIds: [3, 4] });
+      }
+    }
+
+    const segments = [];
+    groups.forEach(group => {
+      const breaks = [...new Set(group.flatMap(e => [e.startIn, e.endIn]))].sort((a, b) => a - b);
+      for (let i = 0; i < breaks.length - 1; i++) {
+        const startIn = breaks[i], endIn = breaks[i + 1];
+        if (endIn - startIn <= eps) continue;
+        const mid = (startIn + endIn) / 2;
+        const covering = group.filter(e => mid > e.startIn - eps && mid < e.endIn + eps);
+        if (!covering.length) continue;
+
+        const roomIds = [...new Set(covering.map(e => e.roomId))];
+        const isInternal = roomIds.length > 1;
+        let thicknessIn = isInternal ? internalThicknessIn : externalThicknessIn;
+        if (isInternal) {
+          const special = specialWalls.find(w =>
+            w.between && w.between.length === 2 &&
+            w.between.every(id => roomIds.includes(id))
+          );
+          if (special && special.thicknessIn) thicknessIn = special.thicknessIn;
+        }
+
+        const matchingGaps = gaps.filter(g =>
+          g.orientation === covering[0].orientation &&
+          Math.abs(g.coordinateIn - covering[0].coordinateIn) <= eps &&
+          (!g.roomIds || g.roomIds.every(id => roomIds.includes(id))) &&
+          g.endIn > startIn && g.startIn < endIn
+        );
+        const cuts = matchingGaps.flatMap(g => [Math.max(startIn, g.startIn), Math.min(endIn, g.endIn)]);
+        const points = [...new Set([startIn, endIn, ...cuts])].sort((a, b) => a - b);
+        for (let j = 0; j < points.length - 1; j++) {
+          const a = points[j], b = points[j + 1];
+          const cutMid = (a + b) / 2;
+          if (matchingGaps.some(g => cutMid > g.startIn - eps && cutMid < g.endIn + eps)) continue;
+          segments.push({
+            id: `wall-${covering[0].orientation}-${covering[0].coordinateIn}-${a}-${b}`,
+            orientation: covering[0].orientation,
+            start: covering[0].orientation === "horizontal"
+              ? { xIn: a, yIn: covering[0].coordinateIn }
+              : { xIn: covering[0].coordinateIn, yIn: a },
+            end: covering[0].orientation === "horizontal"
+              ? { xIn: b, yIn: covering[0].coordinateIn }
+              : { xIn: covering[0].coordinateIn, yIn: b },
+            thicknessIn,
+            wallType: isInternal ? "internal" : "external",
+            between: roomIds,
+            coordinateSystem: "layout"
+          });
+        }
+      }
+    });
+    return segments;
+  },
+
   getLowerWashroomPassageSections(adjacencies) {
     const boundary = adjacencies.find(a =>
       (a.roomA === 3 && a.roomB === 4) ||
