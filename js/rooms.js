@@ -58,11 +58,15 @@ window.RoomManager = {
       if (!lengthIn || !widthIn) return;
 
       if (existing) {
+        // Restore a user-positioned room when saved coordinates exist.
+        if (Number.isFinite(room.layoutXIn)) existing.xIn = room.layoutXIn;
+        if (Number.isFinite(room.layoutYIn)) existing.yIn = room.layoutYIn;
+
         // Length runs east-west; width runs north-south.
         existing.widthIn = lengthIn;
         existing.depthIn = widthIn;
       } else {
-        // New rooms are provisionally placed to the east of the plan.
+        // New rooms start outside the current footprint, ready to be dragged.
         const currentLayout = window.HomeModel.layout;
         const maxX = currentLayout.length
           ? Math.max(...currentLayout.map(slot => slot.xIn + slot.widthIn))
@@ -70,15 +74,20 @@ window.RoomManager = {
         const minY = currentLayout.length
           ? Math.min(...currentLayout.map(slot => slot.yIn))
           : 0;
+        const xIn = maxX + 24;
+        const yIn = minY;
 
         currentLayout.push({
           id: room.id,
-          xIn: maxX + 24,
-          yIn: minY,
+          xIn,
+          yIn,
           widthIn: lengthIn,
           depthIn: widthIn,
           placementStatus: "new-room-provisional"
         });
+
+        room.layoutXIn = xIn;
+        room.layoutYIn = yIn;
       }
     });
   },
