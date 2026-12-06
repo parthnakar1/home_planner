@@ -301,8 +301,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       ...slot,
       wallEdits:(rooms.find(entry=>Number(entry.id)===Number(slot.id))||{}).wallEdits||{}
     }));
+    const wallModel={
+      ...HomeModel,
+      openings:{
+        ...(HomeModel.openings||{}),
+        doors:roomOpenings.doors,
+        windows:roomOpenings.windows
+      }
+    };
     const wallSegments=window.HomeGeometry
-      ? HomeGeometry.generateWallSegments(layout,HomeModel).filter(wall=>(wall.between||[]).map(Number).includes(Number(room.id)))
+      ? HomeGeometry.generateWallSegments(layout,wallModel).filter(wall=>(wall.between||[]).map(Number).includes(Number(room.id)))
       : [];
     const fov=Math.max(80,Math.min(130,Number(camera.fovDeg)||110))*Math.PI/180;
     const focal=(W/2)/Math.tan(fov/2);
@@ -389,7 +397,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     (HomeModel.openings&&HomeModel.openings.openConnections||[]).forEach(opening=>{
       if(!(opening.between||[]).map(Number).includes(Number(room.id))||opening.fullyOpen) return;
       const otherId=opening.between.map(Number).find(id=>id!==Number(room.id));
-      const adjacency=HomeGeometry.findAdjacencies(layout,HomeModel).find(item=>
+      const adjacency=HomeGeometry.findAdjacencies(layout,wallModel).find(item=>
         [Number(item.roomA),Number(item.roomB)].includes(Number(room.id)) &&
         [Number(item.roomA),Number(item.roomB)].includes(otherId));
       if(!adjacency||!Number(opening.heightIn)||opening.heightIn>=ceiling) return;
