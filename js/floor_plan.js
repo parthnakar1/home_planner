@@ -80,11 +80,6 @@ window.FloorPlan = {
 
     host.innerHTML = `
       <svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Dimensioned working floor plan">
-        <defs>
-          <marker id="axisArrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto">
-          <path d="M0,0 L6,3 L0,6 Z" fill="#2878b5" />
-          </marker>
-        </defs>
 
         ${shapes}
         ${wallShapes}
