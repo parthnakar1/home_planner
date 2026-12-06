@@ -9,6 +9,44 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Render blueprint after room data is ready.
   FloorPlan.render();
 
+  const wallSettingsForm = document.getElementById("wallSettingsForm");
+  const externalWallThickness = document.getElementById("externalWallThickness");
+  const internalWallThickness = document.getElementById("internalWallThickness");
+  const wallSettingsStatus = document.getElementById("wallSettingsStatus");
+
+  function showWallSettings() {
+    const defaults = HomeModel.wallDefaults || {};
+    externalWallThickness.value = defaults.externalThicknessIn ?? 9;
+    internalWallThickness.value = defaults.internalThicknessIn ?? 4.5;
+  }
+
+  showWallSettings();
+
+  wallSettingsForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const external = Number(externalWallThickness.value);
+    const internal = Number(internalWallThickness.value);
+    if (!Number.isFinite(external) || !Number.isFinite(internal) ||
+        external < 1 || external > 36 || internal < 1 || internal > 24) {
+      wallSettingsStatus.textContent = "Enter valid thicknesses within the stated ranges.";
+      return;
+    }
+
+    HomeModel.wallDefaults = {
+      ...(HomeModel.wallDefaults || {}),
+      externalThicknessIn: external,
+      internalThicknessIn: internal
+    };
+
+    try {
+      localStorage.setItem("homePlannerWallDefaultsV1", JSON.stringify(HomeModel.wallDefaults));
+      FloorPlan.render();
+      wallSettingsStatus.textContent = "Wall settings saved.";
+    } catch (error) {
+      wallSettingsStatus.textContent = "Could not save settings in this browser.";
+    }
+  });
+
   function closeModal() {
     modal.classList.remove("open");
     form.reset();
