@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/style.css">
   <script src="js/storage.js" defer></script>
   <script src="js/rooms.js" defer></script>
+  <script src="js/floorplan.js" defer></script>
   <script src="js/app.js" defer></script>
 </head>
 <body>
@@ -41,21 +42,38 @@
       </article>
     </section>
 
-    <section class="home-section">
-      <h2>Home details</h2>
-      <div class="home-info">
-        <div>
-          <span class="muted-label">HOME BLUEPRINT</span>
-          <h3>My Home – Initial Layout</h3>
-          <p>Based on the supplied approximate floor plan.</p>
-        </div>
-        <div class="compass">
-          <span>N ↑</span>
-          <strong>E →</strong>
-          <span>S ↓</span>
-        </div>
-      </div>
-    </section>
+    
+<section class="home-section">
+  <div class="section-heading">
+    <div>
+      <h2>Home blueprint</h2>
+      <p>Interactive view of our approximate home layout.</p>
+    </div>
+    <span class="blueprint-tag">2D PLAN</span>
+  </div>
+
+  <div class="blueprint-card">
+    <div class="blueprint-toolbar">
+      <span>My Home · Floor Plan</span>
+      <span>N ↑ &nbsp; E →</span>
+    </div>
+
+    <div class="blueprint-canvas" id="floorplanCanvas">
+      Loading floor plan...
+    </div>
+
+    <div class="blueprint-legend">
+      <span><i class="legend-window"></i> East-facing window</span>
+      <span><i class="legend-door"></i> Main entrance</span>
+      <span><i class="legend-room"></i> Room boundary</span>
+    </div>
+  </div>
+
+  <div class="selected-room-panel" id="selectedRoomInfo">
+    Select a room on the blueprint to see its details.
+  </div>
+</section>
+
 
     <section class="home-section">
       <div class="section-heading">
