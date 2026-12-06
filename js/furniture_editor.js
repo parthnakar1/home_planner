@@ -253,7 +253,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     const saved = interiorViews[String(room.id)];
     if (saved && Number.isFinite(Number(saved.xIn)) && Number.isFinite(Number(saved.yIn))) {
       const legacyHeadings = { north:0, east:90, south:180, west:270 };
-      const headingDeg = Number.isFinite(Number(saved.headingDeg)) ? Number(saved.headingDeg) : (legacyHeadings[saved.direction] ?? 0);
+      const rawHeading = Number.isFinite(Number(saved.headingDeg)) ? Number(saved.headingDeg) : (legacyHeadings[saved.direction] ?? 0);
+      const headingDeg = (Math.round((((rawHeading % 360) + 360) % 360) / 15) * 15) % 360;
       return { xIn:Number(saved.xIn), yIn:Number(saved.yIn), headingDeg, eyeHeightIn:Number(saved.eyeHeightIn) || 60, fovDeg:Number(saved.fovDeg) || 110 };
     }
     return { xIn:roomWidth/2, yIn:Math.min(24,roomDepth/3), headingDeg:0, eyeHeightIn:60, fovDeg:110 };
@@ -268,7 +269,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   }
   function updateCameraControls() {
     if (!camera) return;
-    const heading = ((Number(camera.headingDeg) % 360) + 360) % 360;
+    const heading = (Math.round((((Number(camera.headingDeg) % 360) + 360) % 360) / 15) * 15) % 360;
+    camera.headingDeg = heading;
     const cardinal = heading === 0 ? "North" : heading === 90 ? "East" : heading === 180 ? "South" : heading === 270 ? "West" : "";
     $("interiorHeading").value = Math.round(heading);
     $("interiorHeadingValue").textContent = Math.round(heading) + "°" + (cardinal ? " · " + cardinal : "");
@@ -293,12 +295,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     const forward={x:Math.sin(heading),y:Math.cos(heading)};
     const right={x:forward.y,y:-forward.x};
     const eye=Math.max(24,Math.min(96,Number(camera.eyeHeightIn)||60));
-    const farCorners=[[0,0],[roomWidth,0],[roomWidth,roomDepth],[0,roomDepth]];
-    const lateralValues=farCorners.map(([x,y])=>(x-camera.xIn)*right.x+(y-camera.yIn)*right.y);
-    const lateralMin=Math.min(...lateralValues), lateralMax=Math.max(...lateralValues);
-    const farDepth=farCorners.map(([x,y])=>(x-camera.xIn)*forward.x+(y-camera.yIn)*forward.y).filter(v=>v>1);
-    const maxDepth=Math.max(1,...farDepth);
-    const nearDepth=Math.min(8,maxDepth*.12);
+    const roomSlot=(HomeModel.layout||[]).find(slot=>Number(slot.id)===Number(room.id));
+    if (!roomSlot) return;
+    const layout=(HomeModel.layout||[]).map(slot=>({
+      ...slot,
+      wallEdits:(rooms.find(entry=>Number(entry.id)===Number(slot.id))||{}).wallEdits||{}
+    }));
+    const wallSegments=window.HomeGeometry
+      ? HomeGeometry.generateWallSegments(layout,HomeModel).filter(wall=>(wall.between||[]).map(Number).includes(Number(room.id)))
+      : [];
     const fov=Math.max(80,Math.min(130,Number(camera.fovDeg)||110))*Math.PI/180;
     const focal=(W/2)/Math.tan(fov/2);
     const project=(x,y,z)=>{
@@ -319,24 +324,83 @@ document.addEventListener("DOMContentLoaded", async () => {
       ctx.fillStyle=fill; ctx.fill();
       if (stroke) { ctx.strokeStyle=stroke; ctx.lineWidth=lineWidth; ctx.stroke(); }
     };
-    const quad=(worldPoints,z0,z1,fill,stroke)=>{
-      polygon(worldPoints.map(p=>project(p.x,p.y,z0)),fill,stroke);
-      if (z1!==undefined) polygon(worldPoints.map(p=>project(p.x,p.y,z1)),fill,stroke);
-    };
-    const floorPts=[
-      worldAt(nearDepth,lateralMin),worldAt(nearDepth,lateralMax),
-      worldAt(maxDepth,lateralMax),worldAt(maxDepth,lateralMin)
-    ];
-    polygon(floorPts.map(p=>project(p.x,p.y,0)),"#c9c3b5","#8e8a80",2);
     const ceiling=RoomManager.parseDimensionInches(room.height)||Number(HomeModel.ceilingHeightIn)||120;
-    const wallFill="#d9ddd5";
-    // Left and right side walls plus the wall at the end of the viewing direction.
-    const leftNear=worldAt(nearDepth,lateralMin), leftFar=worldAt(maxDepth,lateralMin);
-    const rightNear=worldAt(nearDepth,lateralMax), rightFar=worldAt(maxDepth,lateralMax);
-    polygon([project(leftNear.x,leftNear.y,0),project(leftFar.x,leftFar.y,0),project(leftFar.x,leftFar.y,ceiling),project(leftNear.x,leftNear.y,ceiling)],"#c8d0c7","#879287",2);
-    polygon([project(rightNear.x,rightNear.y,0),project(rightFar.x,rightFar.y,0),project(rightFar.x,rightFar.y,ceiling),project(rightNear.x,rightNear.y,ceiling)],"#b9c5bd","#879287",2);
-    const backLeft=worldAt(maxDepth,lateralMin), backRight=worldAt(maxDepth,lateralMax);
-    polygon([project(backLeft.x,backLeft.y,0),project(backRight.x,backRight.y,0),project(backRight.x,backRight.y,ceiling),project(backLeft.x,backLeft.y,ceiling)],wallFill,"#879287",2);
+    const clipNear = points => {
+      const output=[];
+      points.forEach((point,index)=>{
+        const next=points[(index+1)%points.length];
+        const da=(point.x-camera.xIn)*forward.x+(point.y-camera.yIn)*forward.y;
+        const db=(next.x-camera.xIn)*forward.x+(next.y-camera.yIn)*forward.y;
+        const insideA=da>1, insideB=db>1;
+        if(insideA) output.push(point);
+        if(insideA!==insideB){
+          const t=(1-da)/(db-da);
+          output.push({x:point.x+(next.x-point.x)*t,y:point.y+(next.y-point.y)*t});
+        }
+      });
+      return output;
+    };
+    const roomCorners=clipNear([
+      {x:roomSlot.xIn,y:roomSlot.yIn},
+      {x:roomSlot.xIn+roomSlot.widthIn,y:roomSlot.yIn},
+      {x:roomSlot.xIn+roomSlot.widthIn,y:roomSlot.yIn+roomSlot.depthIn},
+      {x:roomSlot.xIn,y:roomSlot.yIn+roomSlot.depthIn}
+    ]);
+    polygon(roomCorners.map(point=>project(point.x,point.y,0)),"#c9c3b5","#8e8a80",2);
+
+    const drawWallPrism=(orientation,coordinate,start,end,thickness,bottom,top,wallType)=>{
+      if(end-start<=0.01||top-bottom<=0.01) return;
+      const half=thickness/2;
+      const cameraSide=orientation==="horizontal"
+        ? (camera.yIn<=coordinate?-1:1)
+        : (camera.xIn<=coordinate?-1:1);
+      let nearA,nearB,farA,farB;
+      if(orientation==="horizontal"){
+        nearA={x:start,y:coordinate+cameraSide*half};
+        nearB={x:end,y:coordinate+cameraSide*half};
+        farA={x:start,y:coordinate-cameraSide*half};
+        farB={x:end,y:coordinate-cameraSide*half};
+      }else{
+        nearA={x:coordinate+cameraSide*half,y:start};
+        nearB={x:coordinate+cameraSide*half,y:end};
+        farA={x:coordinate-cameraSide*half,y:start};
+        farB={x:coordinate-cameraSide*half,y:end};
+      }
+      const shade=wallType==="external"?"#aeb8ad":"#c2cbc1";
+      polygon([project(nearA.x,nearA.y,bottom),project(nearB.x,nearB.y,bottom),project(nearB.x,nearB.y,top),project(nearA.x,nearA.y,top)],shade,"#778579",1.2);
+      polygon([project(nearA.x,nearA.y,top),project(nearB.x,nearB.y,top),project(farB.x,farB.y,top),project(farA.x,farA.y,top)],"#dce2d8","#778579",1);
+    };
+    const wallHeight=wall=>Math.max(...(wall.between||[]).map(id=>{
+      const adjacent=rooms.find(entry=>Number(entry.id)===Number(id));
+      return RoomManager.parseDimensionInches(adjacent&&adjacent.height)||ceiling;
+    }));
+    wallSegments.sort((a,b)=>{
+      const ax=(a.start.xIn+a.end.xIn)/2, ay=(a.start.yIn+a.end.yIn)/2;
+      const bx=(b.start.xIn+b.end.xIn)/2, by=(b.start.yIn+b.end.yIn)/2;
+      return ((bx-camera.xIn)*forward.x+(by-camera.yIn)*forward.y)-((ax-camera.xIn)*forward.x+(ay-camera.yIn)*forward.y);
+    }).forEach(wall=>{
+      const horizontal=wall.orientation==="horizontal";
+      drawWallPrism(wall.orientation,horizontal?wall.start.yIn:wall.start.xIn,
+        horizontal?wall.start.xIn:wall.start.yIn,
+        horizontal?wall.end.xIn:wall.end.yIn,
+        Number(wall.thicknessIn)||4.5,0,wallHeight(wall),wall.wallType);
+    });
+
+    (HomeModel.openings&&HomeModel.openings.openConnections||[]).forEach(opening=>{
+      if(!(opening.between||[]).map(Number).includes(Number(room.id))||opening.fullyOpen) return;
+      const otherId=opening.between.map(Number).find(id=>id!==Number(room.id));
+      const adjacency=HomeGeometry.findAdjacencies(layout,HomeModel).find(item=>
+        [Number(item.roomA),Number(item.roomB)].includes(Number(room.id)) &&
+        [Number(item.roomA),Number(item.roomB)].includes(otherId));
+      if(!adjacency||!Number(opening.heightIn)||opening.heightIn>=ceiling) return;
+      const width=Number(opening.widthIn)||0;
+      let start=Number.isFinite(Number(opening.startIn))?Number(opening.startIn):adjacency.startIn;
+      if(opening.position==="east-end"||opening.openingAt==="east") start=adjacency.endIn-width;
+      else if(opening.position==="west-end"||opening.openingAt==="west") start=adjacency.startIn;
+      const pair=(HomeModel.specialWalls||[]).find(item=>item.between&&item.between.map(Number).includes(Number(room.id))&&item.between.map(Number).includes(otherId));
+      const thickness=Number(pair&&pair.thicknessIn)||Number(HomeModel.wallDefaults&&HomeModel.wallDefaults.internalThicknessIn)||4.5;
+      drawWallPrism(adjacency.orientation,adjacency.coordinateIn,start,start+width,thickness,Number(opening.heightIn),ceiling,"internal");
+    });
     // Draw the room's registered doors/windows as wall-mounted panels in the perspective.
     [...roomOpenings.doors.map(o=>({...o,kind:"door"})),...roomOpenings.windows.map(o=>({...o,kind:"window"}))]
       .filter(o=>Number(o.roomId)===Number(room.id)).forEach(o=>{
