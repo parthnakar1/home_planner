@@ -3,7 +3,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   const modal = document.getElementById("roomModal");
   const form = document.getElementById("roomForm");
 
-  await RoomManager.initialize();
+  FloorPlan.render();
 
   function closeModal() {
     modal.classList.remove("open");
