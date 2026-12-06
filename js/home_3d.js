@@ -1,35 +1,8 @@
 window.Home3D = {
-  mode: "isometric",
-  controlsReady: false,
-  setMode(mode) {
-    this.mode = mode === "walk" ? "walk" : "isometric";
-    const iso = document.getElementById("home3dIsometric");
-    const walk = document.getElementById("home3dWalk");
-    if (iso) iso.setAttribute("aria-pressed", String(this.mode === "isometric"));
-    if (walk) walk.setAttribute("aria-pressed", String(this.mode === "walk"));
-    this.render();
-  },
-  bindControls() {
-    if (this.controlsReady) return;
-    const iso = document.getElementById("home3dIsometric");
-    const walk = document.getElementById("home3dWalk");
-    if (iso) iso.addEventListener("click", () => this.setMode("isometric"));
-    if (walk) walk.addEventListener("click", () => this.setMode("walk"));
-    const reset = document.getElementById("home3dResetCamera");
-    if (reset) reset.addEventListener("click", () => {
-      if (window.HomeWalkthrough) HomeWalkthrough.reset();
-    });
-    this.controlsReady = true;
-  },
   render() {
     const host = document.getElementById("home3dCanvas");
     if (!host || !window.HomeModel || !window.RoomManager) return;
-    this.bindControls();
     const model = HomeModel;
-    if (this.mode === "walk") {
-      if (window.HomeWalkthrough) HomeWalkthrough.render(host, model);
-      return;
-    }
     const rooms = RoomManager.rooms || [];
     const layout = model.layout || [];
     if (!layout.length) {
@@ -137,6 +110,7 @@ window.Home3D = {
       return { x: pad+(p.x-minPX)*scale, y: pad+(p.y-minPY)*scale };
     };
     const pointList = pts => pts.map(p => p.x.toFixed(2)+","+p.y.toFixed(2)).join(" ");
+    const escapeLabel = value => String(value ?? "").replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"' : "&quot;" })[char]);
 
     const markup = [];
     const floorRooms = [...layout].sort((a,b) =>
@@ -153,7 +127,7 @@ window.Home3D = {
       const fill = room.type === "Washroom" ? "#e7edf0" : "#eee9dc";
       markup.push('<polygon points="'+pointList(corners)+'" fill="'+fill+'" stroke="#a4a99e" stroke-width="1.2"/>');
       const center = project(slot.xIn+slot.widthIn/2,slot.yIn+slot.depthIn/2,1);
-      markup.push('<text class="home3d-label" x="'+center.x+'" y="'+center.y+'">'+FloorPlan.escape(room.name)+'</text>');
+      markup.push('<text class="home3d-label" x="'+center.x+'" y="'+center.y+'">'+escapeLabel(room.name)+'</text>');
     });
 
     const wallHeight = wall => Math.max(...(wall.between || []).map(id => parseHeight(roomFor(id))));
