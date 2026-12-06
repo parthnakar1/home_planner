@@ -66,9 +66,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       document.getElementById("roomWidth").value = room.width || "";
       document.getElementById("roomHeight").value = room.height || "";
       document.getElementById("roomNotes").value = room.notes || "";
+      const slot = HomeModel.layout.find(item => item.id === room.id);
+      document.getElementById("roomX").value = slot?.xIn ?? 0;
+      document.getElementById("roomY").value = slot?.yIn ?? 0;
     } else {
       RoomManager.editingId = null;
       document.getElementById("modalTitle").textContent = "Add a room";
+      document.getElementById("roomX").value = "";
+      document.getElementById("roomY").value = "";
     }
 
     modal.classList.add("open");
@@ -118,8 +123,16 @@ document.addEventListener("DOMContentLoaded", async () => {
       length: document.getElementById("roomLength").value.trim(),
       width: document.getElementById("roomWidth").value.trim(),
       height: document.getElementById("roomHeight").value.trim(),
-      notes: document.getElementById("roomNotes").value.trim()
+      notes: document.getElementById("roomNotes").value.trim(),
+      layoutXIn: document.getElementById("roomX").value === "" ? undefined : Number(document.getElementById("roomX").value),
+      layoutYIn: document.getElementById("roomY").value === "" ? undefined : Number(document.getElementById("roomY").value)
     };
+
+    if ((data.layoutXIn !== undefined && (!Number.isFinite(data.layoutXIn) || data.layoutXIn < 0)) ||
+        (data.layoutYIn !== undefined && (!Number.isFinite(data.layoutYIn) || data.layoutYIn < 0))) {
+      alert("Room X and Y must be zero or greater, in inches.");
+      return;
+    }
 
     if (!data.name) return;
 
