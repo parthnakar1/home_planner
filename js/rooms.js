@@ -29,10 +29,7 @@ const RoomManager = {
   persist() {
     if (saveRooms(this.rooms)) {
       this.render();
-
-      if (window.FloorPlan) {
-        FloorPlan.render();
-      }
+      if (window.FloorPlan) FloorPlan.render();
     }
   },
 
@@ -63,37 +60,20 @@ const RoomManager = {
     list.innerHTML = this.rooms.map(room => `
       <article class="room-card">
         <div class="room-top">
-          <span class="room-icon">
-            ${icons[room.type] || "📐"}
-          </span>
+          <span class="room-icon">${icons[room.type] || "📐"}</span>
           <span class="muted-label">#${room.id}</span>
         </div>
-
-        <div class="room-type">
-          ${this.escape(room.type)}
-        </div>
-
+        <div class="room-type">${this.escape(room.type)}</div>
         <h3>${this.escape(room.name)}</h3>
-
         <div class="dimension">
           ${this.escape(room.length || "Not set")} ×
           ${this.escape(room.width || "Not set")}
         </div>
-
-        ${room.height
-          ? `<p class="room-note">Ceiling: ${this.escape(room.height)}</p>`
-          : ""}
-
-        ${room.notes
-          ? `<p class="room-note">${this.escape(room.notes)}</p>`
-          : ""}
-
+        ${room.height ? `<p class="room-note">Ceiling: ${this.escape(room.height)}</p>` : ""}
+        ${room.notes ? `<p class="room-note">${this.escape(room.notes)}</p>` : ""}
         <div class="room-actions">
-          <button class="button secondary"
-                  data-edit="${room.id}">Edit</button>
-
-          <button class="button danger"
-                  data-delete="${room.id}">Delete</button>
+          <button class="button secondary" data-edit="${room.id}">Edit</button>
+          <button class="button danger" data-delete="${room.id}">Delete</button>
         </div>
       </article>
     `).join("");
