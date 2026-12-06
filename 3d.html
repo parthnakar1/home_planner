@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="3D view of the family home">
+  <title>3D Home Model | Home Planner</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/geometry.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/rooms.js" defer></script>
+  <script src="js/home_3d.js" defer></script>
+  <script src="js/home_3d_page.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">HOME <span>PLANNER</span></div>
+    <a class="button secondary" href="index.html">Back to 2D planner</a>
+  </header>
+  <main class="container">
+    <section class="welcome">
+      <div>
+        <span class="eyebrow">SEPARATE 3D WORKSPACE</span>
+        <h1>3D home model</h1>
+        <p>A dedicated space for developing and checking the home's 3D representation, using the same saved model as the 2D planner.</p>
+      </div>
+    </section>
+    <section class="home3d-section" aria-labelledby="home3dTitle">
+      <div class="section-heading">
+        <div>
+          <h2 id="home3dTitle">Isometric overview</h2>
+          <p>Room positions follow the planner's east/north coordinate system. Refresh after making changes in the 2D planner.</p>
+        </div>
+        <button type="button" class="button primary" id="refresh3dModel">Refresh model</button>
+      </div>
+      <div class="home3d-card">
+        <div class="home3d-canvas" id="home3dCanvas">Loading 3D home model…</div>
+        <div class="home3d-legend">
+          <span><i class="home3d-legend-wall"></i> Walls</span>
+          <span><i class="home3d-legend-floor"></i> Room floors</span>
+          <span><i class="home3d-legend-door"></i> Doors</span>
+          <span><i class="home3d-legend-window"></i> Windows</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>HOME PLANNER · 3D WORKSPACE</footer>
+</body>
+</html>
