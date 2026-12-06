@@ -208,6 +208,74 @@ window.HomeGeometry = {
         }
       }
     });
+    // Some confirmed shared walls occupy a measured gap between usable
+    // footprints (the room dimensions remain internal usable dimensions).
+    // Generate those walls explicitly at the midpoint of that gap.
+    specialWalls.forEach(special => {
+      if (!special.between || special.between.length !== 2 ||
+          special.extent !== "full-shared-boundary" || !special.thicknessIn) return;
+      const [idA, idB] = special.between;
+      const a = layout.find(room => room.id === idA);
+      const b = layout.find(room => room.id === idB);
+      if (!a || !b) return;
+
+      const aRight = a.xIn + a.widthIn;
+      const bRight = b.xIn + b.widthIn;
+      const aBottom = a.yIn + a.depthIn;
+      const bBottom = b.yIn + b.depthIn;
+      const verticalOverlap = Math.min(aBottom, bBottom) - Math.max(a.yIn, b.yIn);
+      const horizontalOverlap = Math.min(aRight, bRight) - Math.max(a.xIn, b.xIn);
+
+      const candidates = [
+        { orientation: "vertical", gap: b.xIn - aRight,
+          coordinateIn: (aRight + b.xIn) / 2,
+          startIn: Math.max(a.yIn, b.yIn), endIn: Math.min(aBottom, bBottom),
+          overlap: verticalOverlap },
+        { orientation: "vertical", gap: a.xIn - bRight,
+          coordinateIn: (a.xIn + bRight) / 2,
+          startIn: Math.max(a.yIn, b.yIn), endIn: Math.min(aBottom, bBottom),
+          overlap: verticalOverlap },
+        { orientation: "horizontal", gap: b.yIn - aBottom,
+          coordinateIn: (aBottom + b.yIn) / 2,
+          startIn: Math.max(a.xIn, b.xIn), endIn: Math.min(aRight, bRight),
+          overlap: horizontalOverlap },
+        { orientation: "horizontal", gap: a.yIn - bBottom,
+          coordinateIn: (a.yIn + bBottom) / 2,
+          startIn: Math.max(a.xIn, b.xIn), endIn: Math.min(aRight, bRight),
+          overlap: horizontalOverlap }
+      ];
+      const candidate = candidates.find(item =>
+        item.gap >= -eps &&
+        item.gap <= special.thicknessIn + eps &&
+        item.overlap > eps
+      );
+      if (!candidate) return;
+
+      const alreadyCovered = segments.some(segment =>
+        segment.between.length === 2 &&
+        segment.between.every(id => special.between.includes(id)) &&
+        segment.orientation === candidate.orientation &&
+        Math.abs(segment.start[candidate.orientation === "horizontal" ? "yIn" : "xIn"] -
+          candidate.coordinateIn) <= eps
+      );
+      if (alreadyCovered) return;
+
+      segments.push({
+        id: special.id,
+        orientation: candidate.orientation,
+        start: candidate.orientation === "horizontal"
+          ? { xIn: candidate.startIn, yIn: candidate.coordinateIn }
+          : { xIn: candidate.coordinateIn, yIn: candidate.startIn },
+        end: candidate.orientation === "horizontal"
+          ? { xIn: candidate.endIn, yIn: candidate.coordinateIn }
+          : { xIn: candidate.coordinateIn, yIn: candidate.endIn },
+        thicknessIn: special.thicknessIn,
+        wallType: "internal",
+        between: [idA, idB],
+        coordinateSystem: "layout"
+      });
+    });
+
     return segments;
   },
 
