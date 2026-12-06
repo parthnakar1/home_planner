@@ -479,3 +479,9 @@ footer {
 .opening-list-item { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); font-size:12px; }
 .opening-list-item .button { padding:6px 9px; font-size:11px; }
 @media(max-width:550px) { .opening-list-item { align-items:flex-start; flex-direction:column; } }
+
+
+/* 2D plan opening symbols */
+.plan-door line { stroke:#9a5b32; stroke-width:2.2; stroke-linecap:round; fill:none; pointer-events:none; }
+.plan-door path { stroke:#b4774d; stroke-width:1.5; fill:none; pointer-events:none; }
+.plan-window line { stroke:#287fb5; stroke-width:2.2; stroke-linecap:round; fill:none; pointer-events:none; }
