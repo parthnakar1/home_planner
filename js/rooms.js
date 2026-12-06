@@ -74,8 +74,14 @@ window.RoomManager = {
         const minY = currentLayout.length
           ? Math.min(...currentLayout.map(slot => slot.yIn))
           : 0;
-        const xIn = maxX + 24;
-        const yIn = minY;
+        // Prefer saved coordinates on reload; use the default only for a
+        // genuinely new room that has never been positioned.
+        const xIn = Number.isFinite(room.layoutXIn)
+          ? room.layoutXIn
+          : maxX + 24;
+        const yIn = Number.isFinite(room.layoutYIn)
+          ? room.layoutYIn
+          : minY;
 
         currentLayout.push({
           id: room.id,
@@ -83,7 +89,10 @@ window.RoomManager = {
           yIn,
           widthIn: lengthIn,
           depthIn: widthIn,
-          placementStatus: "new-room-provisional"
+          placementStatus: Number.isFinite(room.layoutXIn) &&
+            Number.isFinite(room.layoutYIn)
+            ? "user-positioned"
+            : "new-room-provisional"
         });
 
         room.layoutXIn = xIn;
