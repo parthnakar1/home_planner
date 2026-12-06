@@ -36,6 +36,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   let roomOpenings = { doors: [], windows: [] };
   let selectedId = null;
   let dragState = null;
+  const interiorViewsKey = "homePlannerInteriorViewsV1";
+  let interiorViews = {};
+  let camera = null;
+  try {
+    const savedViews = localStorage.getItem(interiorViewsKey);
+    if (savedViews) interiorViews = JSON.parse(savedViews) || {};
+  } catch (error) { console.warn("Unable to load interior viewpoints:", error); }
 
   try {
     const saved = localStorage.getItem(storageKey);
@@ -238,7 +245,140 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("furnitureList").querySelectorAll("[data-select-furniture]").forEach(button => {
       button.addEventListener("click", () => setSelected(button.dataset.selectFurniture));
     });
+    drawInteriorView();
   }
+
+  function cameraForRoom() {
+    const saved = interiorViews[String(room.id)];
+    if (saved && Number.isFinite(Number(saved.xIn)) && Number.isFinite(Number(saved.yIn))) {
+      return { xIn:Number(saved.xIn), yIn:Number(saved.yIn), direction:saved.direction || "north", eyeHeightIn:Number(saved.eyeHeightIn) || 60 };
+    }
+    return { xIn:roomWidth/2, yIn:Math.min(24,roomDepth/3), direction:"north", eyeHeightIn:60 };
+  }
+  function saveCamera() {
+    if (!room || !camera) return;
+    interiorViews[String(room.id)] = {...camera};
+    try { localStorage.setItem(interiorViewsKey,JSON.stringify(interiorViews)); } catch (error) {
+      $("interiorViewStatus").textContent = "Could not save this camera position.";
+    }
+    updateCameraControls();
+  }
+  function updateCameraControls() {
+    if (!camera) return;
+    $("interiorDirection").value = camera.direction;
+    $("interiorEyeHeight").value = camera.eyeHeightIn;
+    $("interiorCameraPosition").textContent = "Camera position: " + camera.xIn.toFixed(1) + "″ east, " + camera.yIn.toFixed(1) + "″ north from room's southwest corner";
+  }
+  function drawInteriorView() {
+    const canvas = $("interiorPerspectiveCanvas");
+    if (!canvas || !room) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    if (!camera) camera = cameraForRoom();
+    const W=canvas.width,H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,"#e8eef0"); sky.addColorStop(.62,"#f5f4ee"); sky.addColorStop(1,"#d8d5ca");
+    ctx.fillStyle=sky; ctx.fillRect(0,0,W,H);
+    const directions = {
+      north:{x:0,y:1}, east:{x:1,y:0}, south:{x:0,y:-1}, west:{x:-1,y:0}
+    };
+    const forward=directions[camera.direction] || directions.north;
+    const right={x:forward.y,y:-forward.x};
+    const eye=Math.max(24,Math.min(96,Number(camera.eyeHeightIn)||60));
+    const farCorners=[[0,0],[roomWidth,0],[roomWidth,roomDepth],[0,roomDepth]];
+    const lateralValues=farCorners.map(([x,y])=>(x-camera.xIn)*right.x+(y-camera.yIn)*right.y);
+    const lateralMin=Math.min(...lateralValues), lateralMax=Math.max(...lateralValues);
+    const farDepth=farCorners.map(([x,y])=>(x-camera.xIn)*forward.x+(y-camera.yIn)*forward.y).filter(v=>v>1);
+    const maxDepth=Math.max(1,...farDepth);
+    const nearDepth=Math.min(8,maxDepth*.12);
+    const focal=560;
+    const project=(x,y,z)=>{
+      const dx=x-camera.xIn,dy=y-camera.yIn;
+      const depth=dx*forward.x+dy*forward.y;
+      const lateral=dx*right.x+dy*right.y;
+      if (depth<=1) return null;
+      return {x:W/2+focal*lateral/depth,y:H*.49-focal*(z-eye)/depth,depth};
+    };
+    const worldAt=(depth,lateral)=>({
+      x:camera.xIn+forward.x*depth+right.x*lateral,
+      y:camera.yIn+forward.y*depth+right.y*lateral
+    });
+    const polygon=(points,fill,stroke="#777",lineWidth=1)=>{
+      if (points.some(p=>!p)) return;
+      ctx.beginPath(); ctx.moveTo(points[0].x,points[0].y);
+      points.slice(1).forEach(p=>ctx.lineTo(p.x,p.y)); ctx.closePath();
+      ctx.fillStyle=fill; ctx.fill();
+      if (stroke) { ctx.strokeStyle=stroke; ctx.lineWidth=lineWidth; ctx.stroke(); }
+    };
+    const quad=(worldPoints,z0,z1,fill,stroke)=>{
+      polygon(worldPoints.map(p=>project(p.x,p.y,z0)),fill,stroke);
+      if (z1!==undefined) polygon(worldPoints.map(p=>project(p.x,p.y,z1)),fill,stroke);
+    };
+    const floorPts=[
+      worldAt(nearDepth,lateralMin),worldAt(nearDepth,lateralMax),
+      worldAt(maxDepth,lateralMax),worldAt(maxDepth,lateralMin)
+    ];
+    polygon(floorPts.map(p=>project(p.x,p.y,0)),"#c9c3b5","#8e8a80",2);
+    const ceiling=RoomManager.parseDimensionInches(room.height)||Number(HomeModel.ceilingHeightIn)||120;
+    const wallFill="#d9ddd5";
+    // Left and right side walls plus the wall at the end of the viewing direction.
+    const leftNear=worldAt(nearDepth,lateralMin), leftFar=worldAt(maxDepth,lateralMin);
+    const rightNear=worldAt(nearDepth,lateralMax), rightFar=worldAt(maxDepth,lateralMax);
+    polygon([project(leftNear.x,leftNear.y,0),project(leftFar.x,leftFar.y,0),project(leftFar.x,leftFar.y,ceiling),project(leftNear.x,leftNear.y,ceiling)],"#c8d0c7","#879287",2);
+    polygon([project(rightNear.x,rightNear.y,0),project(rightFar.x,rightFar.y,0),project(rightFar.x,rightFar.y,ceiling),project(rightNear.x,rightNear.y,ceiling)],"#b9c5bd","#879287",2);
+    const backLeft=worldAt(maxDepth,lateralMin), backRight=worldAt(maxDepth,lateralMax);
+    polygon([project(backLeft.x,backLeft.y,0),project(backRight.x,backRight.y,0),project(backRight.x,backRight.y,ceiling),project(backLeft.x,backLeft.y,ceiling)],wallFill,"#879287",2);
+    // Draw the room's registered doors/windows as wall-mounted panels in the perspective.
+    [...roomOpenings.doors.map(o=>({...o,kind:"door"})),...roomOpenings.windows.map(o=>({...o,kind:"window"}))]
+      .filter(o=>Number(o.roomId)===Number(room.id)).forEach(o=>{
+        const off=Number(o.offsetIn)||0, width=Number(o.widthIn)||0;
+        let pts;
+        if (o.wall==="north") pts=[{x:off,y:roomDepth},{x:off+width,y:roomDepth}];
+        else if (o.wall==="south") pts=[{x:off,y:0},{x:off+width,y:0}];
+        else if (o.wall==="east") pts=[{x:roomWidth,y:off},{x:roomWidth,y:off+width}];
+        else if (o.wall==="west") pts=[{x:0,y:off},{x:0,y:off+width}];
+        if (!pts) return;
+        const bottom=o.kind==="window"?(Number(o.sillHeightIn)||0):0;
+        const top=bottom+(Number(o.heightIn)||0);
+        const projectedPts=[project(pts[0].x,pts[0].y,bottom),project(pts[1].x,pts[1].y,bottom),project(pts[1].x,pts[1].y,top),project(pts[0].x,pts[0].y,top)];
+        if (projectedPts.some(p=>!p)) return;
+        polygon(projectedPts,o.kind==="window"?"rgba(88,174,211,.58)":"rgba(156,111,75,.9)",o.kind==="window"?"#347c9d":"#704b31",2);
+      });
+    // Render furniture as perspective boxes; elevation raises the bottom of each item.
+    const furnitureBoxes=currentItems().map(item=>{
+      const size=dimensions(item),x=Number(item.xIn),y=Number(item.yIn);
+      const z0=Math.max(0,Number(item.elevationIn)||0);
+      const h=Math.max(1,Number(item.heightIn)||24);
+      const x0=x,x1=x+size.width,y0=y,y1=y+size.depth,z1=z0+h;
+      const corners=[
+        [x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],
+        [x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]
+      ];
+      const depths=corners.map(p=>{
+        const dx=p[0]-camera.xIn,dy=p[1]-camera.yIn;
+        return dx*forward.x+dy*forward.y;
+      });
+      return {item,corners,depth:depths.reduce((a,b)=>a+b,0)/depths.length};
+    }).filter(box=>box.depth>1).sort((a,b)=>b.depth-a.depth);
+    furnitureBoxes.forEach(box=>{
+      const p=box.corners.map(c=>project(c[0],c[1],c[2]));
+      if (p.some(v=>!v)) return;
+      polygon([p[0],p[1],p[5],p[4]],"#b9a58f","#6f6559",1.5);
+      polygon([p[1],p[2],p[6],p[5]],"#9d8b78","#6f6559",1.5);
+      polygon([p[4],p[5],p[6],p[7]],"#d8c8b4","#6f6559",1.5);
+      const center=project((box.corners[0][0]+box.corners[6][0])/2,(box.corners[0][1]+box.corners[6][1])/2,(box.corners[0][2]+box.corners[6][2])/2);
+      if (center && center.y>0 && center.y<H) {
+        ctx.fillStyle="#3e403b"; ctx.font="12px sans-serif"; ctx.textAlign="center";
+        ctx.fillText(box.item.name,center.x,center.y);
+      }
+    });
+    // Subtle horizon and viewpoint caption.
+    ctx.fillStyle="rgba(255,255,255,.72)"; ctx.fillRect(14,H-34,260,22);
+    ctx.fillStyle="#48534a"; ctx.font="12px sans-serif"; ctx.textAlign="left";
+    ctx.fillText("View facing "+camera.direction.toUpperCase()+" · eye height "+eye+"″",24,H-19);
+  }
+
   function loadRoom() {
     room = rooms.find(item => String(item.id) === roomSelect.value);
     if (!room) return;
@@ -248,9 +388,41 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("furnitureRoomTitle").textContent = room.name;
     $("furnitureRoomDimensions").textContent = roomWidth + ' in × ' + roomDepth + ' in';
     renderLibrary();
+    camera = cameraForRoom();
+    updateCameraControls();
     setSelected(null);
     status.textContent = "";
   }
+
+  $("interiorDirection").addEventListener("change", () => {
+    if (!camera) return;
+    camera.direction = $("interiorDirection").value;
+    saveCamera(); drawInteriorView(); render();
+  });
+  $("interiorEyeHeight").addEventListener("change", () => {
+    if (!camera) return;
+    const value=Number($("interiorEyeHeight").value);
+    if (!Number.isFinite(value) || value<24 || value>96) {
+      $("interiorViewStatus").textContent="Camera height must be between 24 and 96 inches.";
+      $("interiorEyeHeight").value=camera.eyeHeightIn;
+      return;
+    }
+    camera.eyeHeightIn=value; saveCamera(); drawInteriorView();
+  });
+  canvas.addEventListener("click", event => {
+    if (event.target.closest(".furniture-item")) return;
+    const svg=canvas.querySelector("svg");
+    if (!svg || !room) return;
+    const rect=svg.getBoundingClientRect();
+    const viewWidth=roomWidth+48, viewHeight=roomDepth+48;
+    const px=(event.clientX-rect.left)*viewWidth/rect.width;
+    const py=(event.clientY-rect.top)*viewHeight/rect.height;
+    const x=Math.max(6,Math.min(roomWidth-6,px-24));
+    const y=Math.max(6,Math.min(roomDepth-6,roomDepth-(py-24)));
+    camera.xIn=x; camera.yIn=y;
+    $("interiorViewStatus").textContent="Camera position updated.";
+    saveCamera(); drawInteriorView(); render();
+  });
 
   $("addFurniture").addEventListener("click", () => {
     const name = $("furnitureType").selectedOptions[0]?.textContent || "Furniture";
