@@ -18,6 +18,33 @@
   "roomPositionReference": "southwest-corner-of-usable-footprint"
 },
 "dimensionType": "internal-usable-space",
+"geometryModel": {
+  "roomFootprints": {
+    "reference": "inside-faces",
+    "dimensions": "internal-usable",
+    "shape": "rectangular-until-detailed-boundaries-are-recorded"
+  },
+  "internalWalls": {
+    "placement": "between-adjoining-usable-footprints",
+    "thicknessIncludedInRoomDimensions": false
+  },
+  "externalWalls": {
+    "placement": "outside-usable-footprints"
+  },
+  "openings": {
+    "wallAbsentAtOpening": true,
+    "wallThicknessAtOpening": 0
+  },
+  "features": {
+    "recesses": "independent-wall-geometry",
+    "pillars": "independent-structural-geometry"
+  },
+  "coordinatePolicy": {
+    "roomCoordinates": "derived-from-layout-constraints",
+    "roomDimensions": "source-of-truth",
+    "existingCoordinates": "provisional"
+  }
+},
   "ceilingHeightIn": 120,
   "wallDefaults": {
     "externalThicknessIn": 9,
@@ -84,8 +111,8 @@
   },
   "specialWalls": [
     { "id": "kitchen-living-boundary", "between": [5, 6], "openingIn": 35, "solidWallIn": 124, "totalIn": 159, "openingAt": "west", "openingHeightIn": 84, "recess": { "exists": true, "dimensionsStatus": "pending" }, "status": "length-confirmed-recess-pending" },
-    { "id": "kitchen-lower-washroom-boundary", "between": [5, 3], "recesses": "supported-later", "status": "geometry-pending" },
-    { "id": "lower-washroom-bedroom-boundary", "between": [3, 1], "recesses": "supported-later", "status": "geometry-pending" }
+    { "id": "kitchen-lower-washroom-boundary", "between": [5, 3], "thicknessIn": 6,"wallType": "internal","extent": "full-shared-boundary","recesses": {"supported": true,"dimensionsStatus": "pending"},"positionStatus": "to-be-derived","status": "thickness-and-extent-confirmed"},
+    { "id": "lower-washroom-bedroom-boundary","between": [3, 1],"thicknessIn": 6, "wallType": "internal","extent": "full-shared-boundary","recesses": {"supported": true,"dimensionsStatus": "pending"},"positionStatus": "to-be-derived","status": "thickness-and-extent-confirmed"}
   ],
   "floor": {
     "commonLevelIn": 0,
