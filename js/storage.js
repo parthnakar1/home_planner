@@ -44,9 +44,22 @@ async function loadRooms() {
     if (saved !== null) {
       const parsed = JSON.parse(saved);
       if (Array.isArray(parsed)) {
-        // Keep the source geometry, but allow locally edited room labels and dimensions.
-        return initial.map(base => ({ ...base, ...(parsed.find(r => r.id === base.id) || {}) }))
-          .concat(parsed.filter(r => !initial.some(base => base.id === r.id)));
+        // Apply the new shared-wall coordinate baseline once while preserving
+        // locally edited room data and wall settings.
+        const geometryVersion = window.HomeModel?.layoutGeometryVersion || 1;
+        const merged = initial.map(base => {
+          const savedRoom = parsed.find(r => r.id === base.id) || {};
+          const room = { ...base, ...savedRoom };
+          if ((savedRoom.layoutGeometryVersion || 0) < geometryVersion) {
+            delete room.layoutXIn;
+            delete room.layoutYIn;
+          }
+          room.layoutGeometryVersion = geometryVersion;
+          return room;
+        });
+        return merged.concat(parsed
+          .filter(r => !initial.some(base => base.id === r.id))
+          .map(room => ({ ...room, layoutGeometryVersion: geometryVersion })));
       }
     }
   } catch (error) {
