@@ -442,3 +442,10 @@ footer {
 @media(max-width: 650px) {
   .wall-settings { grid-template-columns: 1fr; }
 }
+
+
+/* Explicit room placement fields */
+.coordinate-fields { margin: 16px 0 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
+.coordinate-fields legend { padding: 0 5px; font-size: 13px; font-weight: 700; }
+.coordinate-fields .form-row { margin-top: 8px; }
+.coordinate-fields .field-help { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
