@@ -62,11 +62,11 @@
       ],
       "start": {
         "xIn": 35,
-        "yIn": 136
+        "yIn": 138.25
       },
       "end": {
         "xIn": 159,
-        "yIn": 136
+        "yIn": 138.25
       },
       "thicknessIn": 4.5,
       "wallType": "internal",
@@ -80,7 +80,7 @@
       "status": "length-confirmed-position-provisional"
     }
   ],
-  "layoutStatus": "provisional-room-placement",
+  "layoutStatus": "derived-room-placement-with-wall-gaps",
   "layoutNotes": [
     "Bedroom, passage, kitchen and living room retain the west/left alignment datum where their confirmed open connections allow it.",
     "Upper washroom is above the bedroom with a 4.5-inch shared-wall space between usable footprints.",
