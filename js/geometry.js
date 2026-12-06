@@ -152,7 +152,8 @@ window.HomeGeometry = {
       if (sharedEnd > sharedStart) {
         const gap = 1.5, doorWidth = 24;
         gaps.push({ orientation: "vertical", coordinateIn: washroom.xIn,
-          startIn: sharedEnd - gap - doorWidth, endIn: sharedEnd,
+          startIn: sharedEnd - gap - doorWidth,
+          endIn: sharedEnd - gap,
           roomIds: [3, 4] });
       }
     }
