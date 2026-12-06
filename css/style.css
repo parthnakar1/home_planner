@@ -538,6 +538,10 @@ footer {
 .furniture-grid-line { stroke:#e8ece5; stroke-width:.55; }
 .furniture-room-outline { fill:#f5f7f3; stroke:#596b5b; stroke-width:1.8; }
 .furniture-north,.furniture-dimension-label { fill:#68766a; font-size:7px; }
+.furniture-clearance rect { fill:rgba(207,135,68,.16); stroke:#c17b37; stroke-width:1; stroke-dasharray:3 2; }
+.furniture-clearance.window rect { fill:rgba(66,139,178,.13); stroke:#428bb2; }
+.furniture-clearance text { fill:#895c2d; font-size:5.5px; pointer-events:none; }
+.furniture-clearance.window text { fill:#326c8c; }
 .furniture-item { cursor:grab; }
 .furniture-item rect { fill:#dce6d9; stroke:#607a63; stroke-width:1.2; }
 .furniture-item text { fill:#304332; font-size:7px; pointer-events:none; }
