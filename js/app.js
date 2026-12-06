@@ -6,9 +6,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   // Load room data first.
   await RoomManager.initialize();
 
-  // Render blueprint after room data is ready.
-  FloorPlan.render();
-
   const wallSettingsForm = document.getElementById("wallSettingsForm");
   const externalWallThickness = document.getElementById("externalWallThickness");
   const internalWallThickness = document.getElementById("internalWallThickness");
@@ -27,6 +24,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.warn("Unable to read saved doors and windows:", error);
   }
 
+  // Render both plans only after saved openings have been restored.
+  FloorPlan.render();
   showWallSettings();
 
   wallSettingsForm.addEventListener("submit", event => {
