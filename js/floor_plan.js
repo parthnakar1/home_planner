@@ -116,7 +116,7 @@ window.FloorPlan = {
       };
 
       element.addEventListener("pointerdown", event => {
-        if (event.button !== 0) return;
+        if (event.button !== 0 || roomId === 6) return;
         event.preventDefault();
 
         const slot = window.HomeModel.layout.find(item => item.id === roomId);
