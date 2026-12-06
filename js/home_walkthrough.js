@@ -15,13 +15,43 @@ window.HomeWalkthrough = {
     const living = rooms.find(r => r.type === "Living Room") || rooms[0];
     const slot = layout.find(r => living && r.id === living.id) || layout[0];
     if (!slot) return;
-    this.camera = {
-      x: slot.xIn + slot.widthIn / 2,
-      y: slot.yIn + slot.depthIn / 2,
-      angle: Math.PI / 2,
-      height: 60,
-      roomId: slot.id
-    };
+    let x = slot.xIn + slot.widthIn / 2;
+    let y = slot.yIn + slot.depthIn / 2;
+    let angle = Math.PI / 2;
+    const connections = model.openings && model.openings.openConnections || [];
+    const connection = connections.find(item =>
+      item.between && item.between.includes(slot.id) &&
+      (item.fullyOpen === true || item.kind === "open-boundary" || item.widthIn)
+    );
+    if (connection) {
+      const otherId = connection.between.find(id => id !== slot.id);
+      const other = layout.find(item => item.id === otherId);
+      if (other) {
+        const overlapX = Math.max(0, Math.min(slot.xIn+slot.widthIn,other.xIn+other.widthIn)-Math.max(slot.xIn,other.xIn));
+        const overlapY = Math.max(0, Math.min(slot.yIn+slot.depthIn,other.yIn+other.depthIn)-Math.max(slot.yIn,other.yIn));
+        const gapNorth = other.yIn-(slot.yIn+slot.depthIn);
+        const gapSouth = slot.yIn-(other.yIn+other.depthIn);
+        const gapEast = other.xIn-(slot.xIn+slot.widthIn);
+        const gapWest = slot.xIn-(other.xIn+other.widthIn);
+        const openWidth = Number(connection.widthIn) || Math.min(overlapX,overlapY);
+        if (overlapX > 0 && gapNorth >= -0.01 && gapNorth <= 12) {
+          const start = connection.position === "east-end" ? slot.xIn+slot.widthIn-openWidth : slot.xIn;
+          x = Math.max(slot.xIn+10,Math.min(slot.xIn+slot.widthIn-10,start+openWidth/2));
+          y = slot.yIn+slot.depthIn-36; angle = Math.PI/2;
+        } else if (overlapX > 0 && gapSouth >= -0.01 && gapSouth <= 12) {
+          const start = connection.position === "east-end" ? slot.xIn+slot.widthIn-openWidth : slot.xIn;
+          x = Math.max(slot.xIn+10,Math.min(slot.xIn+slot.widthIn-10,start+openWidth/2));
+          y = slot.yIn+36; angle = -Math.PI/2;
+        } else if (overlapY > 0 && gapEast >= -0.01 && gapEast <= 12) {
+          y = Math.max(slot.yIn+10,Math.min(slot.yIn+slot.depthIn-10,slot.yIn+slot.depthIn/2));
+          x = slot.xIn+slot.widthIn-36; angle = 0;
+        } else if (overlapY > 0 && gapWest >= -0.01 && gapWest <= 12) {
+          y = slot.yIn+slot.depthIn/2;
+          x = slot.xIn+36; angle = Math.PI;
+        }
+      }
+    }
+    this.camera = { x, y, angle, height: 60, roomId: slot.id };
     this.draw();
   },
   bind() {
