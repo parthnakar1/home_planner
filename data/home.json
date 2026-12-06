@@ -104,7 +104,7 @@
       "architecturalXin": 0,
       "architecturalYin": 294.5,
       "placementStatus": "aligned-left-provisional",
-      "notes": "West/left edge aligned with passage, kitchen and living room. Door to bedroom opens north; left/west hinge. East-facing sliding window."
+      "notes": "West/left edge aligned with passage, kitchen and living room. "
     },
     {
       "id": 2,
@@ -168,7 +168,7 @@
       "architecturalXin": 0,
       "architecturalYin": 140.5,
       "placementStatus": "aligned-left-provisional",
-      "notes": "West/left edge aligned with bedroom, passage and living room. East-facing sliding window."
+      "notes": "West/left edge aligned with bedroom, passage and living room. "
     },
     {
       "id": 6,
@@ -184,7 +184,7 @@
       "architecturalXin": 0,
       "architecturalYin": 0,
       "placementStatus": "aligned-left-provisional",
-      "notes": "West/left edge aligned with bedroom, passage and kitchen. Main entrance on south wall near west/left end. East-facing sliding window."
+      "notes": "West/left edge aligned with bedroom, passage and kitchen. Main entrance on south wall near west/left end. "
     }
   ],
   "openings": {
