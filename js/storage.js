@@ -6,15 +6,19 @@ async function loadHomeModel() {
     const response = await fetch("data/home.json");
     if (!response.ok) throw new Error("Home model unavailable");
     const model = await response.json();
+    const rooms = model.rooms || [];
+    const maxArchitecturalY = Math.max(
+    ...rooms.map(room => room.architecturalYin + room.depthIn)
+    );
     window.HomeModel = {
       ...model,
-      layout: (model.rooms || []).map(room => ({
-        id: room.id,
-        xIn: room.xIn,
-        yIn: room.yIn,
-        widthIn: room.widthIn,
-        depthIn: room.depthIn,
-        placementStatus: room.placementStatus
+      layout: rooms.map(room => ({
+      id: room.id,
+      xIn: room.architecturalXin,
+      yIn: maxArchitecturalY - (room.architecturalYin + room.depthIn),
+      widthIn: room.widthIn,
+      depthIn: room.depthIn,
+      placementStatus: room.placementStatus
       }))
     };
     return model.rooms || [];
