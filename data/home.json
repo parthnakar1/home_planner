@@ -24,6 +24,8 @@
     "internalThicknessIn": 4.5,
     "profile": "flat-uniform",
     "status": "default-estimate"
+    "wallModelStatus": "not-yet-defined",
+    "wallSegments": [],
   },
   "layoutStatus": "provisional-room-placement",
   "layoutNotes": [
