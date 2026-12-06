@@ -46,6 +46,23 @@ window.FloorPlan = {
           <title>${label} — ${dimensions} — ${status}</title>
         </g>`;
     }).join("");
+    const livingRoom = layout.find(r => r.id === 6);
+
+    const originMarker = livingRoom ? `
+    <circle
+      cx="${ox + livingRoom.xIn * s}"
+      cy="${oy + (livingRoom.yIn + livingRoom.depthIn) * s}"
+      r="5"
+      fill="#b05c35"
+      stroke="#ffffff"
+      stroke-width="2"
+    />
+    <text
+      x="${ox + livingRoom.xIn * s + 10}"
+      y="${oy + (livingRoom.yIn + livingRoom.depthIn) * s - 8}"
+      class="plan-direction"
+      >(0, 0) ORIGIN</text>
+`     : "";
 
     // The continuous west-side alignment is drawn once as a reference datum.
     const aligned = layout.filter(r => [1, 4, 5, 6].includes(r.id));
@@ -57,6 +74,7 @@ window.FloorPlan = {
       <svg viewBox="0 0 ${width} ${height}" role="group" aria-label="Dimensioned working floor plan">
         <text x="${width/2}" y="16" text-anchor="middle" class="plan-direction">NORTH ↑</text>
         ${shapes}
+        ${originMarker}
         <line x1="${lineX}" y1="${lineTop}" x2="${lineX}" y2="${lineBottom}" stroke="#b05c35" stroke-width="2" stroke-dasharray="6 4" pointer-events="none" />
         <text x="${lineX + 7}" y="${lineBottom + 13}" class="plan-direction">Continuous west alignment</text>
         <text x="${width - 12}" y="${height - 8}" text-anchor="end" class="plan-direction">EAST →</text>
