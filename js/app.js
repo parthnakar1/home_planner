@@ -53,6 +53,19 @@ document.addEventListener("DOMContentLoaded", async () => {
     RoomManager.editingId = null;
   }
 
+  const wallSides = ["north", "south", "east", "west"];
+  function populateWallEditor(room = null) {
+    wallSides.forEach(side => {
+      const edit = room?.wallEdits?.[side] || {};
+      const lengthField = document.getElementById(`wall${side[0].toUpperCase() + side.slice(1)}Length`);
+      const offsetField = document.getElementById(`wall${side[0].toUpperCase() + side.slice(1)}Offset`);
+      const thicknessField = document.getElementById(`wall${side[0].toUpperCase() + side.slice(1)}Thickness`);
+      lengthField.value = edit.lengthIn ?? "";
+      offsetField.value = edit.offsetIn ?? 0;
+      thicknessField.value = edit.thicknessIn ?? "";
+    });
+  }
+
   function openModal(room = null) {
     form.reset();
 
@@ -69,11 +82,13 @@ document.addEventListener("DOMContentLoaded", async () => {
       const slot = HomeModel.layout.find(item => item.id === room.id);
       document.getElementById("roomX").value = slot?.xIn ?? 0;
       document.getElementById("roomY").value = slot?.yIn ?? 0;
+      populateWallEditor(room);
     } else {
       RoomManager.editingId = null;
       document.getElementById("modalTitle").textContent = "Add a room";
       document.getElementById("roomX").value = "";
       document.getElementById("roomY").value = "";
+      populateWallEditor();
     }
 
     modal.classList.add("open");
@@ -125,8 +140,31 @@ document.addEventListener("DOMContentLoaded", async () => {
       height: document.getElementById("roomHeight").value.trim(),
       notes: document.getElementById("roomNotes").value.trim(),
       layoutXIn: document.getElementById("roomX").value === "" ? undefined : Number(document.getElementById("roomX").value),
-      layoutYIn: document.getElementById("roomY").value === "" ? undefined : Number(document.getElementById("roomY").value)
+      layoutYIn: document.getElementById("roomY").value === "" ? undefined : Number(document.getElementById("roomY").value),
+      wallEdits: {}
     };
+
+    const lengthIn = RoomManager.parseDimensionInches(data.length);
+    const widthIn = RoomManager.parseDimensionInches(data.width);
+    const sideLengths = { north: lengthIn, south: lengthIn, east: widthIn, west: widthIn };
+    for (const side of wallSides) {
+      const cap = side[0].toUpperCase() + side.slice(1);
+      const lengthValue = document.getElementById(`wall${cap}Length`).value;
+      const offsetValue = document.getElementById(`wall${cap}Offset`).value;
+      const thicknessValue = document.getElementById(`wall${cap}Thickness`).value;
+      const solidLength = lengthValue === "" ? sideLengths[side] : Number(lengthValue);
+      const offset = offsetValue === "" ? 0 : Number(offsetValue);
+      const thickness = thicknessValue === "" ? undefined : Number(thicknessValue);
+      if (!Number.isFinite(solidLength) || solidLength < 0 ||
+          !Number.isFinite(offset) || offset < 0 ||
+          !Number.isFinite(sideLengths[side]) || offset + solidLength > sideLengths[side] + 0.001 ||
+          (thickness !== undefined && (!Number.isFinite(thickness) || thickness < 1 || thickness > 36))) {
+        alert(`Check the ${side} wall: its offset and solid length must fit within the room side, and thickness must be 1–36 inches.`);
+        return;
+      }
+      data.wallEdits[side] = { lengthIn: solidLength, offsetIn: offset };
+      if (thickness !== undefined) data.wallEdits[side].thicknessIn = thickness;
+    }
 
     if ((data.layoutXIn !== undefined && (!Number.isFinite(data.layoutXIn) || data.layoutXIn < 0)) ||
         (data.layoutYIn !== undefined && (!Number.isFinite(data.layoutYIn) || data.layoutYIn < 0))) {
