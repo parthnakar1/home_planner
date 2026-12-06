@@ -138,14 +138,102 @@ window.FloorPlan = {
       </svg>
     `;
 
+    const svg = host.querySelector("svg");
+
     host.querySelectorAll(".plan-room").forEach(element => {
-      const select = () => this.select(Number(element.dataset.roomId));
+      const roomId = Number(element.dataset.roomId);
+      const select = () => this.select(roomId);
+
       element.addEventListener("click", select);
       element.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           select();
         }
+      });
+
+      // Drag a room in the plan. Coordinates are stored in inches.
+      let drag = null;
+
+      const getSvgPoint = event => {
+        const point = svg.createSVGPoint();
+        point.x = event.clientX;
+        point.y = event.clientY;
+        return point.matrixTransform(svg.getScreenCTM().inverse());
+      };
+
+      element.addEventListener("pointerdown", event => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+
+        const slot = window.HomeModel.layout.find(item => item.id === roomId);
+        if (!slot) return;
+
+        const point = getSvgPoint(event);
+        this.selectedId = roomId;
+        element.classList.add("selected");
+
+        drag = {
+          pointerId: event.pointerId,
+          startX: point.x,
+          startY: point.y,
+          roomX: slot.xIn,
+          roomY: slot.yIn,
+          deltaX: 0,
+          deltaY: 0,
+          moved: false
+        };
+
+        element.setPointerCapture(event.pointerId);
+      });
+
+      element.addEventListener("pointermove", event => {
+        if (!drag || drag.pointerId !== event.pointerId) return;
+
+        const point = getSvgPoint(event);
+        drag.deltaX = point.x - drag.startX;
+        drag.deltaY = point.y - drag.startY;
+
+        if (Math.abs(drag.deltaX) + Math.abs(drag.deltaY) > 3) {
+          drag.moved = true;
+        }
+
+        if (drag.moved) {
+          element.setAttribute(
+            "transform",
+            `translate(${drag.deltaX} ${drag.deltaY})`
+          );
+        }
+      });
+
+      const finishDrag = event => {
+        if (!drag || drag.pointerId !== event.pointerId) return;
+
+        const completedDrag = drag;
+        drag = null;
+        element.removeAttribute("transform");
+
+        if (completedDrag.moved) {
+          const slot = window.HomeModel.layout.find(item => item.id === roomId);
+          const room = RoomManager.rooms.find(item => item.id === roomId);
+
+          if (slot && room) {
+            slot.xIn = completedDrag.roomX + completedDrag.deltaX / s;
+            slot.yIn = completedDrag.roomY + completedDrag.deltaY / s;
+            room.layoutXIn = slot.xIn;
+            room.layoutYIn = slot.yIn;
+            RoomManager.persist();
+          }
+        } else {
+          this.select(roomId);
+        }
+      };
+
+      element.addEventListener("pointerup", finishDrag);
+      element.addEventListener("pointercancel", event => {
+        if (!drag || drag.pointerId !== event.pointerId) return;
+        drag = null;
+        element.removeAttribute("transform");
       });
     });
     this.renderDetails();
