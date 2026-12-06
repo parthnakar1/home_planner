@@ -195,6 +195,7 @@ window.RoomManager = {
         ${room.height ? `<p class="room-note">Ceiling: ${this.escape(room.height)}</p>` : ""}
         ${room.notes ? `<p class="room-note">${this.escape(room.notes)}</p>` : ""}
         <div class="room-actions">
+          <a class="button primary" href="furniture.html?roomId=${room.id}">Furniture layout</a>
           <button class="button secondary" data-edit="${room.id}">Edit</button>
           <button class="button danger" data-delete="${room.id}">Delete</button>
         </div>
