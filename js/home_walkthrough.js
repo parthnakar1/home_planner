@@ -90,6 +90,20 @@ window.HomeWalkthrough = {
     host.innerHTML = '<div class="walkthrough-wrap"><canvas class="walkthrough-canvas" id="homeWalkthroughCanvas" aria-label="First-person home walkthrough"></canvas><div class="walkthrough-hint">Click inside to look around · W A S D to move · Arrow keys also work · Esc releases mouse</div></div>';
     this.canvas = host.querySelector("#homeWalkthroughCanvas");
     this.context = this.canvas.getContext("2d");
+    this.canvas.addEventListener("click", () => {
+      if (this.canvas.requestPointerLock && document.pointerLockElement !== this.canvas) {
+        this.canvas.requestPointerLock();
+      }
+    });
+    let dragging = false, lastX = 0;
+    this.canvas.addEventListener("mousedown", event => { dragging = true; lastX = event.clientX; });
+    document.addEventListener("mouseup", () => { dragging = false; });
+    document.addEventListener("mousemove", event => {
+      if (!dragging || document.pointerLockElement === this.canvas || Home3D.mode !== "walk") return;
+      this.camera.angle += (event.clientX - lastX) * 0.006;
+      lastX = event.clientX;
+      this.draw();
+    });
     this.bind();
     this.resize();
     this.draw();
@@ -194,7 +208,9 @@ window.HomeWalkthrough = {
       if(Home3D.mode!=="walk" || !this.keys.size) return;
       const f=(this.keys.has("w")||this.keys.has("arrowup")?1:0)-(this.keys.has("s")||this.keys.has("arrowdown")?1:0);
       const side=(this.keys.has("d")?1:0)-(this.keys.has("a")?1:0);
-      if(f||side) this.move(f,side);
+      if(this.keys.has("arrowleft")) this.camera.angle -= 0.035;
+      if(this.keys.has("arrowright")) this.camera.angle += 0.035;
+      if(f||side||this.keys.has("arrowleft")||this.keys.has("arrowright")) this.move(f,side);
       this.frame=requestAnimationFrame(tick);
     };
     this.frame=requestAnimationFrame(tick);
