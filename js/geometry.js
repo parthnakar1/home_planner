@@ -74,7 +74,7 @@ window.HomeGeometry = {
       add("vertical", x2, y1, y2, "east");
     });
 
-    const used = new Set();
+    const pairedRanges = new Map();
     const segments = [];
     const edgeKey = edge => edge.roomId + ":" + edge.side;
     const pairSpecial = (a, b) => specialWalls.find(w =>
@@ -124,8 +124,11 @@ window.HomeGeometry = {
         const end = Math.min(a.endIn, b.endIn);
         if (end - start <= eps) continue;
 
-        used.add(edgeKey(a));
-        used.add(edgeKey(b));
+        [a, b].forEach(edge => {
+          const key = edgeKey(edge);
+          if (!pairedRanges.has(key)) pairedRanges.set(key, []);
+          pairedRanges.get(key).push([start, end]);
+        });
         if (openPair(a, b)) continue;
 
         const activeStart = Math.max(start, a.activeStart, b.activeStart);
@@ -169,31 +172,45 @@ window.HomeGeometry = {
       }
     }
 
-    // Unpaired room edges are exterior walls, offset wholly outside usable space.
+    // Any part of a room edge not facing another room is an exterior wall.
+    // Offset its centreline by half the thickness so the full wall stays outside.
     edges.forEach(edge => {
-      if (used.has(edgeKey(edge))) return;
       const thickness = edge.thicknessOverride ?? externalThickness;
       const outward = edge.side === "north" || edge.side === "east" ? 1 : -1;
       const coordinate = edge.coordinateIn + outward * thickness / 2;
-      if (edge.orientation === "horizontal") {
-        segments.push({
-          id: "external-" + edge.roomId + "-" + edge.side,
-          orientation: edge.orientation,
-          start: { xIn: edge.activeStart, yIn: coordinate },
-          end: { xIn: edge.activeEnd, yIn: coordinate },
-          thicknessIn: thickness, wallType: "external",
-          between: [edge.roomId], coordinateSystem: "layout"
-        });
-      } else {
-        segments.push({
-          id: "external-" + edge.roomId + "-" + edge.side,
-          orientation: edge.orientation,
-          start: { xIn: coordinate, yIn: edge.activeStart },
-          end: { xIn: coordinate, yIn: edge.activeEnd },
-          thicknessIn: thickness, wallType: "external",
-          between: [edge.roomId], coordinateSystem: "layout"
-        });
-      }
+      const paired = (pairedRanges.get(edgeKey(edge)) || [])
+        .map(range => [Math.max(edge.activeStart, range[0]), Math.min(edge.activeEnd, range[1])])
+        .filter(range => range[1] - range[0] > eps)
+        .sort((a, b) => a[0] - b[0]);
+      const remaining = [];
+      let cursor = edge.activeStart;
+      paired.forEach(range => {
+        if (range[0] > cursor + eps) remaining.push([cursor, range[0]]);
+        cursor = Math.max(cursor, range[1]);
+      });
+      if (cursor < edge.activeEnd - eps) remaining.push([cursor, edge.activeEnd]);
+
+      remaining.forEach(range => {
+        if (edge.orientation === "horizontal") {
+          segments.push({
+            id: "external-" + edge.roomId + "-" + edge.side + "-" + range[0],
+            orientation: edge.orientation,
+            start: { xIn: range[0], yIn: coordinate },
+            end: { xIn: range[1], yIn: coordinate },
+            thicknessIn: thickness, wallType: "external",
+            between: [edge.roomId], coordinateSystem: "layout"
+          });
+        } else {
+          segments.push({
+            id: "external-" + edge.roomId + "-" + edge.side + "-" + range[0],
+            orientation: edge.orientation,
+            start: { xIn: coordinate, yIn: range[0] },
+            end: { xIn: coordinate, yIn: range[1] },
+            thicknessIn: thickness, wallType: "external",
+            between: [edge.roomId], coordinateSystem: "layout"
+          });
+        }
+      });
     });
 
     return segments;
