@@ -241,3 +241,156 @@ footer {
   .section-heading { align-items: flex-start; }
   .section-heading .button { padding: 10px; }
 }
+
+
+/* V3 - Interactive floor plan */
+
+.blueprint-card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.blueprint-toolbar {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 18px;
+  background: #f5f7f3;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.blueprint-canvas {
+  width: 100%;
+  overflow: auto;
+  padding: 18px;
+  text-align: center;
+  background-color: #fff;
+  background-image:
+    linear-gradient(#e9eee8 1px, transparent 1px),
+    linear-gradient(90deg, #e9eee8 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.blueprint-canvas svg {
+  display: block;
+  width: 100%;
+  max-width: 600px;
+  height: auto;
+  margin: auto;
+}
+
+.plan-room {
+  cursor: pointer;
+  outline: none;
+}
+
+.plan-room:hover rect {
+  fill: #e8f0e5;
+  stroke: var(--green);
+  stroke-width: 3;
+}
+
+.plan-room:focus rect {
+  stroke: #2478ba;
+  stroke-width: 4;
+}
+
+.plan-label {
+  font-size: 15px;
+  font-weight: bold;
+  fill: #26372c;
+  pointer-events: none;
+}
+
+.plan-dimension {
+  font-size: 11px;
+  fill: #66736a;
+  pointer-events: none;
+}
+
+.plan-direction {
+  font-size: 12px;
+  font-weight: bold;
+  fill: #526b59;
+}
+
+.blueprint-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  padding: 15px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.blueprint-legend span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.blueprint-legend i {
+  width: 17px;
+  height: 5px;
+  display: inline-block;
+}
+
+.legend-window { background: #3189c8; }
+.legend-door { background: #a66a3e; }
+.legend-room { background: #8c9a8c; }
+
+.selected-room-panel {
+  margin-top: 14px;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.selected-room-panel h3 {
+  color: var(--dark);
+  margin: 5px 0;
+}
+
+.selected-room-panel p {
+  margin: 7px 0;
+}
+
+.selected-room-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.blueprint-tag {
+  background: #e5ebdf;
+  color: var(--green);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+@media(max-width:550px) {
+  .blueprint-canvas {
+    padding: 8px;
+  }
+
+  .blueprint-toolbar {
+    font-size: 11px;
+    padding: 12px;
+  }
+
+  .blueprint-legend {
+    gap: 10px;
+    font-size: 11px;
+  }
+}
