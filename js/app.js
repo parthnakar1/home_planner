@@ -20,6 +20,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     internalWallThickness.value = defaults.internalThicknessIn ?? 4.5;
   }
 
+  try {
+    const savedOpenings = localStorage.getItem("homePlannerOpeningsV1");
+    if (savedOpenings) HomeModel.openings = JSON.parse(savedOpenings);
+  } catch (error) {
+    console.warn("Unable to read saved doors and windows:", error);
+  }
+
   showWallSettings();
 
   wallSettingsForm.addEventListener("submit", event => {
@@ -187,5 +194,141 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     closeModal();
+
+  // User-managed doors and windows; no opening positions are assumed.
+  const openingForm = document.getElementById("openingForm");
+  const openingKind = document.getElementById("openingKind");
+  const openingRoom = document.getElementById("openingRoom");
+  const openingWall = document.getElementById("openingWall");
+  const openingOffset = document.getElementById("openingOffset");
+  const openingWidth = document.getElementById("openingWidth");
+  const openingHeight = document.getElementById("openingHeight");
+  const openingSill = document.getElementById("openingSill");
+  const openingWindowType = document.getElementById("openingWindowType");
+  const openingStatus = document.getElementById("openingStatus");
+  let editingOpening = null;
+
+  HomeModel.openings = HomeModel.openings || { doors: [], windows: [], openConnections: [] };
+  HomeModel.openings.doors = HomeModel.openings.doors || [];
+  HomeModel.openings.windows = HomeModel.openings.windows || [];
+
+  function populateOpeningRooms() {
+    openingRoom.innerHTML = '<option value="">Choose room</option>' +
+      RoomManager.rooms.map(room => '<option value="' + room.id + '">' + RoomManager.escape(room.name) + '</option>').join("");
+  }
+  function renderOpeningList() {
+    const list = document.getElementById("openingList");
+    const entries = [
+      ...HomeModel.openings.doors.map(item => ({ ...item, kind: "door" })),
+      ...HomeModel.openings.windows.map(item => ({ ...item, kind: "window" }))
+    ];
+    if (!entries.length) {
+      list.innerHTML = '<p class="field-help">No doors or windows added yet.</p>';
+      return;
+    }
+    list.innerHTML = entries.map(item => {
+      const room = RoomManager.rooms.find(r => r.id === item.roomId);
+      const label = (item.kind === "door" ? "Door" : "Window") + " · " +
+        (room?.name || "Unknown room") + " · " + item.wall + " wall · " +
+        item.offsetIn + '" from wall start · ' + item.widthIn + '" wide';
+      return '<div class="opening-list-item"><span>' + RoomManager.escape(label) +
+        '</span><span><button type="button" class="button secondary" data-opening-edit="' +
+        item.id + '" data-opening-kind="' + item.kind + '">Edit</button> ' +
+        '<button type="button" class="button danger" data-opening-delete="' +
+        item.id + '" data-opening-kind="' + item.kind + '">Delete</button></span></div>';
+    }).join("");
+  }
+  function resetOpeningForm() {
+    openingForm.reset();
+    editingOpening = null;
+    document.getElementById("saveOpeningBtn").textContent = "Add opening";
+    document.getElementById("cancelOpeningEdit").hidden = true;
+    document.getElementById("windowOptions").hidden = true;
+    document.getElementById("doorOptions").hidden = true;
+  }
+  openingKind.addEventListener("change", () => {
+    document.getElementById("windowOptions").hidden = openingKind.value !== "window";
+    document.getElementById("doorOptions").hidden = openingKind.value !== "door";
+  });
+  populateOpeningRooms();
+  renderOpeningList();
+
+  openingForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const kind = openingKind.value, roomId = Number(openingRoom.value);
+    const room = RoomManager.rooms.find(item => item.id === roomId);
+    const slot = HomeModel.layout.find(item => item.id === roomId);
+    const wall = openingWall.value, offsetIn = Number(openingOffset.value);
+    const widthIn = Number(openingWidth.value), heightIn = Number(openingHeight.value);
+    const sideLength = slot ? ((wall === "north" || wall === "south") ? slot.widthIn : slot.depthIn) : 0;
+    if (!room || !slot || !["door","window"].includes(kind) ||
+        !["north","south","east","west"].includes(wall) ||
+        !Number.isFinite(offsetIn) || !Number.isFinite(widthIn) || !Number.isFinite(heightIn) ||
+        offsetIn < 0 || widthIn <= 0 || heightIn <= 0 || offsetIn + widthIn > sideLength + 0.001) {
+      openingStatus.textContent = "Check the room, wall and dimensions. The opening must fit along the selected wall.";
+      return;
+    }
+    const collection = kind === "door" ? HomeModel.openings.doors : HomeModel.openings.windows;
+    const other = kind === "door" ? HomeModel.openings.windows : HomeModel.openings.doors;
+    const id = editingOpening?.id || kind + "-" + Date.now();
+    if (other.some(item => item.id === id)) {
+      openingStatus.textContent = "This opening ID is already in use.";
+      return;
+    }
+    const item = { id, roomId, wall, offsetIn, widthIn, heightIn };
+    if (kind === "door") {
+      item.swing = document.getElementById("openingSwing").value || undefined;
+      item.hinge = document.getElementById("openingHinge").value || undefined;
+    } else {
+      item.sillHeightIn = openingSill.value === "" ? undefined : Number(openingSill.value);
+      item.type = openingWindowType.value.trim() || undefined;
+      if (item.sillHeightIn !== undefined &&
+          (!Number.isFinite(item.sillHeightIn) || item.sillHeightIn < 0 ||
+           item.sillHeightIn + heightIn > (Number.parseFloat(room.height) || 120))) {
+        openingStatus.textContent = "The sill and window height must fit within the room height.";
+        return;
+      }
+    }
+    const index = collection.findIndex(existing => existing.id === id);
+    if (index >= 0) collection[index] = item; else collection.push(item);
+    try {
+      localStorage.setItem("homePlannerOpeningsV1", JSON.stringify(HomeModel.openings));
+      openingStatus.textContent = kind === "door" ? "Door saved." : "Window saved.";
+      resetOpeningForm(); renderOpeningList(); FloorPlan.render();
+    } catch (error) {
+      openingStatus.textContent = "Could not save this opening in the browser.";
+    }
+  });
+  document.getElementById("cancelOpeningEdit").addEventListener("click", resetOpeningForm);
+  document.getElementById("openingList").addEventListener("click", event => {
+    const editId = event.target.dataset.openingEdit, deleteId = event.target.dataset.openingDelete;
+    const kind = event.target.dataset.openingKind;
+    if (!kind) return;
+    const collection = kind === "door" ? HomeModel.openings.doors : HomeModel.openings.windows;
+    if (deleteId) {
+      const index = collection.findIndex(item => item.id === deleteId);
+      if (index >= 0) collection.splice(index, 1);
+      localStorage.setItem("homePlannerOpeningsV1", JSON.stringify(HomeModel.openings));
+      renderOpeningList(); FloorPlan.render();
+    }
+    if (editId) {
+      const item = collection.find(entry => entry.id === editId);
+      if (!item) return;
+      editingOpening = { id: item.id, kind };
+      openingKind.value = kind; openingKind.dispatchEvent(new Event("change"));
+      openingRoom.value = String(item.roomId); openingWall.value = item.wall;
+      openingOffset.value = item.offsetIn; openingWidth.value = item.widthIn; openingHeight.value = item.heightIn;
+      if (kind === "door") {
+        document.getElementById("openingSwing").value = item.swing || "";
+        document.getElementById("openingHinge").value = item.hinge || "";
+      } else {
+        openingSill.value = item.sillHeightIn ?? "";
+        openingWindowType.value = item.type || "";
+      }
+      document.getElementById("saveOpeningBtn").textContent = "Save changes";
+      document.getElementById("cancelOpeningEdit").hidden = false;
+      openingStatus.textContent = "Editing opening.";
+    }
+  });
   });
 });
