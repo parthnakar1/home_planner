@@ -133,6 +133,12 @@ window.RoomManager = {
     this.rooms = this.rooms.map(room =>
       room.id === id ? { ...room, ...data } : room
     );
+    const updated = this.rooms.find(room => room.id === id);
+    const slot = window.HomeModel?.layout?.find(item => item.id === id);
+    if (slot) {
+      if (Number.isFinite(updated.layoutXIn)) slot.xIn = updated.layoutXIn;
+      if (Number.isFinite(updated.layoutYIn)) slot.yIn = updated.layoutYIn;
+    }
     this.persist();
   },
 
