@@ -3,8 +3,21 @@
   "name": "My Home",
   "version": 2,
   "units": "inches",
-  "orientation": { "north": "top", "east": "right", "south": "bottom", "west": "left" },
-  "dimensionType": "internal-usable-space",
+  "orientation": {
+  "north": "top",
+  "east": "right",
+  "south": "bottom",
+  "west": "left"
+},
+"coordinateSystem": {
+  "units": "inches",
+  "origin": "southwest-living-room",
+  "xAxis": "east-positive",
+  "yAxis": "north-positive",
+  "zAxis": "up-positive",
+  "roomPositionReference": "southwest-corner-of-usable-footprint"
+},
+"dimensionType": "internal-usable-space",
   "ceilingHeightIn": 120,
   "wallDefaults": {
     "externalThicknessIn": 9,
