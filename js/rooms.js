@@ -87,4 +87,8 @@ const RoomManager = {
       "'": "&#039;"
     })[char]);
   }
+
+  if (window.FloorPlan) {
+  FloorPlan.renderDetails();
+}
 };
