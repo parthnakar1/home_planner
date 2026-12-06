@@ -10,6 +10,7 @@ window.FloorPlan = {
     const rooms = RoomManager.rooms;
     const model = window.HomeModel || {};
     const layout = model.layout || [];
+    const wallSegments = model.wallSegments || [];
     if (!layout.length) {
       host.innerHTML = '<p class="plan-empty">Plan layout is not available.</p>';
       return;
