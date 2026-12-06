@@ -10,8 +10,12 @@ window.FloorPlan = {
     const rooms = RoomManager.rooms;
     const model = window.HomeModel || {};
     const layout = model.layout || [];
+    const wallLayout = layout.map(slot => ({
+      ...slot,
+      wallEdits: rooms.find(room => room.id === slot.id)?.wallEdits || {}
+    }));
     const wallSegments = window.HomeGeometry
-      ? HomeGeometry.generateWallSegments(layout, model)
+      ? HomeGeometry.generateWallSegments(wallLayout, model)
       : (model.wallSegments || []);
     if (!layout.length) {
       host.innerHTML = '<p class="plan-empty">Plan layout is not available.</p>';
