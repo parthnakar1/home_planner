@@ -1,5 +1,5 @@
 
-const FloorPlan = {
+window.FloorPlan = {
   selectedId: null,
 
   // Schematic positions, not architectural scale.
