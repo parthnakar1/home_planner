@@ -139,6 +139,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     $("selectedLength").disabled = !item;
     $("selectedWidth").disabled = !item;
     $("selectedHeight").disabled = !item;
+    $("selectedElevation").disabled = !item;
     $("updateFurniture").disabled = !item;
     $("rotateFurniture").disabled = !item;
     $("deleteFurniture").disabled = !item;
@@ -146,10 +147,12 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("selectedLength").value = item.lengthIn;
       $("selectedWidth").value = item.depthIn;
       $("selectedHeight").value = item.heightIn ?? "";
+      $("selectedElevation").value = item.elevationIn ?? 0;
     } else {
       $("selectedLength").value = "";
       $("selectedWidth").value = "";
       $("selectedHeight").value = "";
+      $("selectedElevation").value = "";
     }
   }
   function setSelected(id) {
@@ -254,14 +257,16 @@ document.addEventListener("DOMContentLoaded", async () => {
     const length = Number($("furnitureLength").value);
     const depth = Number($("furnitureWidth").value);
     const height = $("furnitureHeight").value === "" ? null : Number($("furnitureHeight").value);
+    const elevation = $("furnitureElevation").value === "" ? 0 : Number($("furnitureElevation").value);
     if (![length,depth].every(value => Number.isFinite(value) && value > 0) ||
-        (height !== null && (!Number.isFinite(height) || height < 0))) {
+        (height !== null && (!Number.isFinite(height) || height < 0)) ||
+        !Number.isFinite(elevation) || elevation < 0) {
       status.textContent = "Enter valid furniture dimensions.";
       return;
     }
     const candidate = {
       id: "f" + Date.now() + Math.floor(Math.random()*1000), name,
-      lengthIn:length, depthIn:depth, heightIn:height, rotation:0,
+      lengthIn:length, depthIn:depth, heightIn:height, elevationIn:elevation, rotation:0,
       xIn:(roomWidth-length)/2, yIn:(roomDepth-depth)/2
     };
     if (!validPlacement(candidate)) {
@@ -277,9 +282,11 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (!item) return;
     const length = Number($("selectedLength").value), depth = Number($("selectedWidth").value);
     const height = $("selectedHeight").value === "" ? null : Number($("selectedHeight").value);
-    const candidate = {...item,lengthIn:length,depthIn:depth,heightIn:height};
+    const elevation = $("selectedElevation").value === "" ? 0 : Number($("selectedElevation").value);
+    const candidate = {...item,lengthIn:length,depthIn:depth,heightIn:height,elevationIn:elevation};
     if (![length,depth].every(value => Number.isFinite(value) && value > 0) ||
         (height !== null && (!Number.isFinite(height) || height < 0)) ||
+        !Number.isFinite(elevation) || elevation < 0 ||
         !validPlacement(candidate,item.id)) {
       status.textContent = "The updated size overlaps a door/window clearance area, another item, or extends outside the room.";
       return;
