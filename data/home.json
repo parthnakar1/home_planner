@@ -26,14 +26,17 @@
     "status": "default-estimate"
     "wallModelStatus": "not-yet-defined",
     "wallSegments": [{"id": "kitchen-living-solid-wall","between": [5, 6],"start": {"xIn": 35,"yIn": 136},"end": {"xIn": 159,"yIn": 136},"thicknessIn": 4.5,
-                      "wallType": "internal","lengthIn": 124,"profile": "flat-uniform","recess": {"exists": true,"dimensionsStatus": "pending"},"positionStatus": "provisional","status": "length-confirmed-position-provisional"}],},
-                      "layoutStatus": "provisional-room-placement",
-                      "layoutNotes": [
-                        "Bedroom, passage, kitchen and living room share the same west/left alignment datum.",
-                        "Upper washroom is the exception and is placed above the bedroom.",
-                        "Lower washroom is to the east/right of the passage.",
-                        "Room footprints use the confirmed internal usable dimensions. Coordinates are provisional until wall-by-wall measurements are recorded.",
-                        "The original uploaded reference image contains an earlier arrangement and earlier dimensions; later user-confirmed dimensions and corrections take precedence."],
+                      "wallType": "internal","lengthIn": 124,"profile": "flat-uniform","recess": {"exists": true,"dimensionsStatus": "pending"},
+                      "positionStatus": "provisional",
+                      "status": "length-confirmed-position-provisional"}],
+    "layoutStatus": "provisional-room-placement",
+    "layoutNotes": [
+        "Bedroom, passage, kitchen and living room share the same west/left alignment datum.",
+        "Upper washroom is the exception and is placed above the bedroom.",
+        "Lower washroom is to the east/right of the passage.",
+        "Room footprints use the confirmed internal usable dimensions. Coordinates are provisional until wall-by-wall measurements are recorded.",
+        "The original uploaded reference image contains an earlier arrangement and earlier dimensions; later user-confirmed dimensions and corrections take precedence."
+    ],
   "rooms": [
     { "id": 1, "name": "Bedroom", "type": "Bedroom", "length": "13'3\"", "width": "9'6\"", "height": "10 ft", "widthIn": 159, "depthIn": 114, "xIn": 0, "yIn": 0, "architecturalXin":0, "architecturalYin": 290, "placementStatus": "aligned-left-provisional", "notes": "West/left edge aligned with passage, kitchen and living room. Door to bedroom opens north; left/west hinge. East-facing sliding window." },
     { "id": 2, "name": "Upper Washroom", "type": "Washroom", "length": "7'7\"", "width": "3'11\"", "height": "10 ft", "widthIn": 91, "depthIn": 47, "xIn": 34, "yIn": -47, "architecturalXin":34, "architecturalYin": 404, "placementStatus": "provisional-above-bedroom", "notes": "Above bedroom; not constrained to the common left alignment." },
