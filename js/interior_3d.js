@@ -1,4 +1,4 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+let THREE;
 
 (() => {
   const host = document.getElementById("interior3dViewport");
@@ -176,8 +176,15 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
     renderer.render(scene,camera3d);
   }
 
-  function init() {
+  async function init() {
     try {
+      host.innerHTML='<div class="interior-3d-loading">Loading 3D engine…</div>';
+      try {
+        THREE = await import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js");
+      } catch (primaryError) {
+        console.warn("Primary Three.js CDN failed; trying fallback:", primaryError);
+        THREE = await import("https://unpkg.com/three@0.170.0/build/three.module.js");
+      }
       renderer=new THREE.WebGLRenderer({antialias:true,alpha:false});
       renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
       renderer.shadowMap.enabled=true;
@@ -211,7 +218,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
       else host.innerHTML='<div class="interior-3d-loading">Waiting for room data…</div>';
     } catch(error) {
       console.error("3D interior initialisation failed:",error);
-      host.innerHTML='<div class="interior-3d-error">The 3D renderer could not start in this browser. Please check WebGL support and reload.</div>';
+      host.innerHTML='<div class="interior-3d-error">The 3D view could not load. Check your internet connection or whether this browser allows WebGL, then refresh. Details are available in the browser console.</div>';
     }
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
