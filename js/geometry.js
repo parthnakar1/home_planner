@@ -1,41 +1,58 @@
 window.HomeGeometry = {
   tolerance: 0.01,
 
-  findAdjacencies(layout) {
+  findAdjacencies(layout, model = {}) {
     const adjacencies = [];
     const tolerance = this.tolerance;
+    const defaultThickness = Number(model.wallDefaults?.internalThicknessIn) || 4.5;
+    const thicknessFor = (a, b) => {
+      const special = (model.specialWalls || []).find(w =>
+        w.between && w.between.includes(a.id) && w.between.includes(b.id)
+      );
+      return Number(special?.thicknessIn) || defaultThickness;
+    };
 
     for (let i = 0; i < layout.length; i++) {
       for (let j = i + 1; j < layout.length; j++) {
-        const a = layout[i];
-        const b = layout[j];
-        const aRight = a.xIn + a.widthIn;
-        const bRight = b.xIn + b.widthIn;
-        const aTop = a.yIn + a.depthIn;
-        const bTop = b.yIn + b.depthIn;
+        const a = layout[i], b = layout[j];
+        const aRight = a.xIn + a.widthIn, bRight = b.xIn + b.widthIn;
+        const aTop = a.yIn + a.depthIn, bTop = b.yIn + b.depthIn;
         const verticalStart = Math.max(a.yIn, b.yIn);
         const verticalEnd = Math.min(aTop, bTop);
         const horizontalStart = Math.max(a.xIn, b.xIn);
         const horizontalEnd = Math.min(aRight, bRight);
+        const thickness = thicknessFor(a, b);
 
-        if (Math.abs(aRight - b.xIn) <= tolerance && verticalEnd - verticalStart > tolerance) {
+        const eastGap = b.xIn - aRight;
+        if (eastGap >= -tolerance && eastGap <= thickness + tolerance &&
+            verticalEnd - verticalStart > tolerance) {
           adjacencies.push({ roomA: a.id, roomB: b.id, orientation: "vertical",
             coordinateIn: (aRight + b.xIn) / 2, startIn: verticalStart,
             endIn: verticalEnd, lengthIn: verticalEnd - verticalStart });
-        } else if (Math.abs(bRight - a.xIn) <= tolerance && verticalEnd - verticalStart > tolerance) {
-          adjacencies.push({ roomA: b.id, roomB: a.id, orientation: "vertical",
-            coordinateIn: (bRight + a.xIn) / 2, startIn: verticalStart,
-            endIn: verticalEnd, lengthIn: verticalEnd - verticalStart });
+        } else {
+          const westGap = a.xIn - bRight;
+          if (westGap >= -tolerance && westGap <= thickness + tolerance &&
+              verticalEnd - verticalStart > tolerance) {
+            adjacencies.push({ roomA: b.id, roomB: a.id, orientation: "vertical",
+              coordinateIn: (bRight + a.xIn) / 2, startIn: verticalStart,
+              endIn: verticalEnd, lengthIn: verticalEnd - verticalStart });
+          }
         }
 
-        if (Math.abs(aTop - b.yIn) <= tolerance && horizontalEnd - horizontalStart > tolerance) {
+        const northGap = b.yIn - aTop;
+        if (northGap >= -tolerance && northGap <= thickness + tolerance &&
+            horizontalEnd - horizontalStart > tolerance) {
           adjacencies.push({ roomA: a.id, roomB: b.id, orientation: "horizontal",
             coordinateIn: (aTop + b.yIn) / 2, startIn: horizontalStart,
             endIn: horizontalEnd, lengthIn: horizontalEnd - horizontalStart });
-        } else if (Math.abs(bTop - a.yIn) <= tolerance && horizontalEnd - horizontalStart > tolerance) {
-          adjacencies.push({ roomA: b.id, roomB: a.id, orientation: "horizontal",
-            coordinateIn: (bTop + a.yIn) / 2, startIn: horizontalStart,
-            endIn: horizontalEnd, lengthIn: horizontalEnd - horizontalStart });
+        } else {
+          const southGap = a.yIn - bTop;
+          if (southGap >= -tolerance && southGap <= thickness + tolerance &&
+              horizontalEnd - horizontalStart > tolerance) {
+            adjacencies.push({ roomA: b.id, roomB: a.id, orientation: "horizontal",
+              coordinateIn: (bTop + a.yIn) / 2, startIn: horizontalStart,
+              endIn: horizontalEnd, lengthIn: horizontalEnd - horizontalStart });
+          }
         }
       }
     }
