@@ -101,9 +101,8 @@ document.addEventListener("DOMContentLoaded", async () => {
         y + size.depth > item.yIn + 0.01;
     });
   }
-  function setSelected(id) {
-    selectedId = id;
-    const item = currentItems().find(entry => entry.id === id);
+  function syncSelectedControls() {
+    const item = currentItems().find(entry => entry.id === selectedId);
     $("selectedFurnitureName").textContent = item ? item.name : "No item selected";
     $("selectedLength").disabled = !item;
     $("selectedWidth").disabled = !item;
@@ -120,6 +119,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("selectedWidth").value = "";
       $("selectedHeight").value = "";
     }
+  }
+  function setSelected(id) {
+    selectedId = id;
+    syncSelectedControls();
     render();
   }
   function renderLibrary() {
@@ -159,8 +162,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     }).join("");
     canvas.innerHTML = '<svg class="furniture-svg" viewBox="0 0 ' + viewWidth + ' ' + viewHeight + '" preserveAspectRatio="none" role="img" aria-label="' + escapeHtml(room.name) + ' furniture plan">' +
       '<text class="furniture-north" x="' + (pad+roomWidth-3) + '" y="14" text-anchor="end">N ↑</text>' +
-      grid.join("") +
       '<rect class="furniture-room-outline" x="' + pad + '" y="' + pad + '" width="' + roomWidth + '" height="' + roomDepth + '"/>' +
+      grid.join("") +
       shapes +
       '<text class="furniture-dimension-label" x="' + (pad+roomWidth/2) + '" y="' + (pad+roomDepth+17) + '" text-anchor="middle">' + roomWidth + ' in</text>' +
       '<text class="furniture-dimension-label" x="8" y="' + (pad+roomDepth/2) + '" text-anchor="middle" transform="rotate(-90 8 ' + (pad+roomDepth/2) + ')">' + roomDepth + ' in</text>' +
@@ -175,7 +178,14 @@ document.addEventListener("DOMContentLoaded", async () => {
         const item = currentItems().find(entry => entry.id === group.dataset.furnitureId);
         if (!item) return;
         event.preventDefault();
-        setSelected(item.id);
+        selectedId = item.id;
+        syncSelectedControls();
+        canvas.querySelectorAll(".furniture-item").forEach(node =>
+          node.classList.toggle("selected", node.dataset.furnitureId === item.id)
+        );
+        $("furnitureList").querySelectorAll("[data-select-furniture]").forEach(node =>
+          node.classList.toggle("active", node.dataset.selectFurniture === item.id)
+        );
         const rect = canvas.querySelector("svg").getBoundingClientRect();
         dragState = {
           id: item.id, startX: event.clientX, startY: event.clientY,
@@ -264,13 +274,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     const dy = (event.clientY-dragState.startY) * (roomDepth+48) / dragState.rect.height;
     dragState.group.setAttribute("transform","translate(" + dx + " " + dy + ")");
   });
-  window.addEventListener("pointerup", () => {
+  window.addEventListener("pointerup", event => {
     if (!dragState) return;
     const item = currentItems().find(entry => entry.id === dragState.id);
     if (item) {
       const rect = dragState.rect;
-      const dx = (window.event?.clientX-dragState.startX) * (roomWidth+48) / rect.width;
-      const dy = (window.event?.clientY-dragState.startY) * (roomDepth+48) / rect.height;
+      const dx = (event.clientX-dragState.startX) * (roomWidth+48) / rect.width;
+      const dy = (event.clientY-dragState.startY) * (roomDepth+48) / rect.height;
       const candidate = {...item,xIn:dragState.baseX+dx,yIn:dragState.baseY-dy};
       if (validPlacement(candidate,item.id)) {
         Object.assign(item,candidate); save();
