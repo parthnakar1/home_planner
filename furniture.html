@@ -76,11 +76,11 @@
     </div>
     <section class="interior-view-card">
       <div class="interior-view-heading">
-        <div><span class="eyebrow">STATIONARY CAMERA</span><h2>Interior perspective</h2><p>Click a position inside the 2D plan to place the camera. Choose the direction it faces.</p></div>
+        <div><span class="eyebrow">STATIONARY CAMERA</span><h2>Interior perspective</h2><p>Click a position inside the 2D plan to place the camera. Adjust the facing angle freely with the heading slider.</p></div>
         <span class="blueprint-tag">ROOM VIEW</span>
       </div>
       <div class="interior-view-controls">
-        <div><label for="interiorDirection">Look towards</label><select id="interiorDirection"><option value="north">North</option><option value="east">East</option><option value="south">South</option><option value="west">West</option></select></div>
+        <div class="interior-heading-control"><label for="interiorHeading">Facing direction: <output id="interiorHeadingValue">0° · North</output></label><input id="interiorHeading" type="range" min="0" max="359" step="1" value="0"></div>
         <div><label for="interiorEyeHeight">Camera height above floor (in)</label><input id="interiorEyeHeight" type="number" min="24" max="96" step="1" value="60"></div>
         <div class="interior-fov-control"><label for="interiorFov">Viewing angle: <output id="interiorFovValue">110°</output></label><input id="interiorFov" type="range" min="80" max="130" step="1" value="110"></div>
         <div class="interior-camera-position" id="interiorCameraPosition">Camera position: not set</div>
