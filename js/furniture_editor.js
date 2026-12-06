@@ -89,6 +89,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     try {
       localStorage.setItem(storageKey, JSON.stringify(furnitureByRoom));
       status.textContent = "Furniture layout saved in this browser.";
+      window.dispatchEvent(new Event("homePlannerInteriorUpdate"));
       return true;
     } catch (error) {
       status.textContent = "Could not save furniture layout in this browser.";
@@ -266,6 +267,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       $("interiorViewStatus").textContent = "Could not save this camera position.";
     }
     updateCameraControls();
+    window.dispatchEvent(new Event("homePlannerInteriorUpdate"));
   }
   function updateCameraControls() {
     if (!camera) return;
@@ -472,6 +474,7 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateCameraControls();
     setSelected(null);
     status.textContent = "";
+    window.dispatchEvent(new CustomEvent("homePlannerRoomLoaded",{detail:{roomId:Number(room.id)}}));
   }
 
   $("interiorHeading").addEventListener("input", () => {
